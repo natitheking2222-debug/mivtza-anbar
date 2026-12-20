@@ -182,6 +182,17 @@ h1{font:700 clamp(72px,11vw,128px)/.82 var(--display);letter-spacing:.02em;margi
 .stats{display:grid;grid-template-columns:auto auto;gap:4px 28px;margin:0;font-size:18px}
 .stats dt{color:var(--dust)} .stats dd{margin:0;font-weight:800;font-variant-numeric:tabular-nums;direction:ltr;text-align:right}
 #end.win h1{color:var(--go)} #end.lose h1{color:var(--danger)}
+/* ---------- Settings ---------- */
+#settings{z-index:70;background:rgba(20,17,13,.97)}
+@media (max-height:520px){ #settings .center{gap:8px;padding:10px 18px} #settings h1{font-size:40px} .sets{gap:8px 16px} }
+#settings .center{gap:18px}
+.sets{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 22px;align-items:center;margin:0;min-width:min(30rem,86vw)}
+.sets dt{font-weight:800;color:var(--sand);white-space:nowrap}
+.sets dd{margin:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sets input[type=range]{width:min(16rem,52vw);accent-color:var(--signal)}
+.sets output{min-width:3.2em;font-variant-numeric:tabular-nums;color:var(--dust)}
+#fsHint{font-size:14px;color:var(--dust);max-width:34ch}
+.quick{display:flex;gap:10px;flex-wrap:wrap;margin:-4px 0 14px}
 @media (max-width:860px){
   .dossier{grid-template-columns:minmax(0,1fr);gap:24px;align-content:start}
   #objectives{max-width:46vw;min-width:0}
@@ -240,11 +251,8 @@ h1{font:700 clamp(72px,11vw,128px)/.82 var(--display);letter-spacing:.02em;margi
           <button type="button" data-diff="normal" aria-pressed="true">רגיל</button>
           <button type="button" data-diff="hard" aria-pressed="false">קשה</button>
         </div>
-        <div class="seg" role="group" aria-label="איכות גרפיקה">
-          <button type="button" data-q="auto" aria-pressed="true">גרפיקה אוטומטית</button>
-          <button type="button" data-q="high" aria-pressed="false">מלאה</button>
-          <button type="button" data-q="fast" aria-pressed="false">מהירה</button>
-        </div>
+        <button type="button" class="ghost" data-open-settings>הגדרות</button>
+        <button type="button" class="ghost" data-fs>מסך מלא</button>
       </div>
       <p id="installNote" hidden><span id="installText"></span><button id="installBtn" class="ghost" type="button" hidden>התקן כאפליקציה</button></p>
       <p class="fine" id="menuNote">המשחק מיועד למקלדת ולעכבר. לחיצה על הכפתור נועלת את סמן העכבר למשחק, ומקש Esc משחרר אותו.</p>
@@ -279,6 +287,32 @@ h1{font:700 clamp(72px,11vw,128px)/.82 var(--display);letter-spacing:.02em;margi
       <button id="resumeBtn" class="primary" type="button">חזור לקרב</button>
       <button id="quitBtn" class="ghost" type="button">חזרה לתדריך</button>
     </div>
+    <div class="quick">
+      <button type="button" class="ghost" data-open-settings>הגדרות</button>
+      <button type="button" class="ghost" data-fs>מסך מלא</button>
+    </div>
+  </div>
+</div>
+
+<div id="settings" class="screen" hidden role="dialog" aria-labelledby="setTitle">
+  <div class="center">
+    <p class="eyebrow">מבצע ענבר</p>
+    <h1 id="setTitle">הגדרות</h1>
+    <dl class="sets">
+      <dt>מסך מלא</dt>
+      <dd><button type="button" class="ghost" data-fs>מסך מלא</button><span id="fsHint" hidden></span></dd>
+      <dt>גרפיקה</dt>
+      <dd><div class="seg" role="group" aria-label="איכות גרפיקה">
+        <button type="button" data-q="auto" aria-pressed="true">אוטומטית</button>
+        <button type="button" data-q="high" aria-pressed="false">מלאה</button>
+        <button type="button" data-q="fast" aria-pressed="false">מהירה</button>
+      </div></dd>
+      <dt><label for="setLook">רגישות מבט</label></dt>
+      <dd><input id="setLook" type="range" min="30" max="250" step="5" value="100"><output id="setLookOut" for="setLook">100%</output></dd>
+      <dt><label for="setVol">עוצמת קול</label></dt>
+      <dd><input id="setVol" type="range" min="0" max="100" step="5" value="100"><output id="setVolOut" for="setVol">100%</output></dd>
+    </dl>
+    <div class="row"><button id="setClose" class="primary" type="button">סגור</button></div>
   </div>
 </div>
 
@@ -4156,7 +4190,7 @@ function initAudio() {
   if (AC) { if (AC.state !== 'running') { try { const p = AC.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* stays silent until the next tap */ } } return; }
   try {
     AC = new (window.AudioContext || window.webkitAudioContext)();
-    master = AC.createGain(); master.gain.value = 0.55; master.connect(AC.destination);
+    master = AC.createGain(); master.gain.value = 0.55 * SET.vol; master.connect(AC.destination);
     noiseBuf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const wind = AC.createBufferSource(); wind.buffer = noiseBuf; wind.loop = true;
@@ -5478,7 +5512,7 @@ function startGame() {
   if (touchMode) goFullscreen(); else lockPointer();
 }
 function pauseGame() { if (state !== 'playing') return; state = 'paused'; show('pause', true); for (const k in keys) keys[k] = false; mouse.l = mouse.r = false; if (document.pointerLockElement === canvas) document.exitPointerLock(); }
-function resumeGame() { if (state !== 'paused') return; initAudio(); state = 'playing'; show('pause', false); if (touchMode) { noLock = true; goFullscreen(); } else { noLock = false; lockPointer(); } }
+function resumeGame() { if (state !== 'paused') return; initAudio(); state = 'playing'; show('pause', false); show('settings', false); if (touchMode) { noLock = true; goFullscreen(); } else { noLock = false; lockPointer(); } }
 function toMenu() { state = 'menu'; ride = null; mountedM.visible = false; netSend(); dropRemotes(); updateNetNote(); scoped = false; $('scope').hidden = true; show('pause', false); show('end', false); show('hud', false); show('menu', true); camera.fov = 60; camera.updateProjectionMatrix(); }
 
 // ---------- input ----------
@@ -5508,13 +5542,13 @@ window.addEventListener('keydown', e => {
     else if (e.code === 'Digit4') switchTo(3);
     else if (e.code === 'Digit5') switchTo(4);
     else if (e.code === 'KeyQ') switchTo(cur + 1, 1);
-  } else if (state === 'paused' && (e.code === 'KeyP' || e.code === 'Enter')) resumeGame();
+  } else if (state === 'paused' && $('settings').hidden && (e.code === 'KeyP' || e.code === 'Enter')) resumeGame();
 });
 window.addEventListener('keyup', e => { keys[e.code] = false; });
 window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; mouse.l = mouse.r = false; });
 window.addEventListener('mousemove', e => {
   if (state !== 'playing' || !(locked || noLock)) return;
-  const s = .0022 * camera.fov / 74;
+  const s = .0022 * SET.look * camera.fov / 74;
   P.yaw -= (e.movementX || 0) * s; P.pitch = Math.max(-1.45, Math.min(1.45, P.pitch - (e.movementY || 0) * s));
 });
 canvas.addEventListener('mousedown', e => {
@@ -5604,11 +5638,41 @@ updateInstallNote();
 function fsChanged() { const on = !!fsEl(); if (touchMode && fsWas && !on && state === 'playing') pauseGame(); fsWas = on; }
 document.addEventListener('fullscreenchange', fsChanged); document.addEventListener('webkitfullscreenchange', fsChanged);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (touchMode && state === 'playing') pauseGame(); } else if (touchMode && state === 'playing') keepAwake(); });
+// ---------- settings: full screen, graphics, look sensitivity, volume ----------
+const SET = { look: 1, vol: 1 };
+try { const o = JSON.parse(localStorage.getItem('ambar-settings') || '{}'); if (o.look >= .3 && o.look <= 2.5) SET.look = o.look; if (o.vol >= 0 && o.vol <= 1) SET.vol = o.vol; } catch (e) { /* defaults */ }
+function saveSettings() { try { localStorage.setItem('ambar-settings', JSON.stringify(SET)); } catch (e) { /* not kept between visits */ } }
+const FS_OK = !IOS && !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen) && (document.fullscreenEnabled !== false || document.webkitFullscreenEnabled === true);
+function toggleFullscreen() {
+  try {
+    if (fsEl()) { const p = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (p && p.catch) p.catch(() => {}); }
+    else goFullscreen();
+  } catch (e) { /* the browser refused: the page stays as it is */ }
+}
+function updateFsUi() {
+  const on = !!fsEl(), hint = $('fsHint');
+  document.querySelectorAll('[data-fs]').forEach(b => { b.hidden = !FS_OK; b.textContent = on ? 'יציאה ממסך מלא' : 'מסך מלא'; b.setAttribute('aria-pressed', String(on)); });
+  let msg = '';
+  if (!FS_OK) msg = STANDALONE ? 'המשחק כבר פתוח על כל המסך.' : IOS ? 'באייפון: כפתור השיתוף ← "הוסף למסך הבית", ואז לפתוח את המשחק מהאייקון. כך הוא נפתח על כל המסך.' : 'הדפדפן כאן לא מאפשר מסך מלא. אפשר לפתוח את המשחק בלשונית משלו ולנסות שם.';
+  hint.textContent = msg; hint.hidden = !msg;
+}
+function showSettings(on) {
+  show('settings', on);
+  if (on) { updateFsUi(); $('setLook').value = Math.round(SET.look * 100); $('setVol').value = Math.round(SET.vol * 100); $('setLookOut').textContent = $('setLook').value + '%'; $('setVolOut').textContent = $('setVol').value + '%'; try { $('setClose').focus({ preventScroll: true }); } catch (e) { /* focus is a convenience */ } }
+}
+document.querySelectorAll('[data-fs]').forEach(b => b.addEventListener('click', toggleFullscreen));
+document.querySelectorAll('[data-open-settings]').forEach(b => b.addEventListener('click', () => showSettings(true)));
+$('setClose').addEventListener('click', () => showSettings(false));
+$('settings').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); showSettings(false); } });
+$('setLook').addEventListener('input', e => { SET.look = +e.target.value / 100; $('setLookOut').textContent = e.target.value + '%'; saveSettings(); });
+$('setVol').addEventListener('input', e => { SET.vol = +e.target.value / 100; $('setVolOut').textContent = e.target.value + '%'; if (master) master.gain.value = .55 * SET.vol; saveSettings(); });
+document.addEventListener('fullscreenchange', updateFsUi); document.addEventListener('webkitfullscreenchange', updateFsUi);
+updateFsUi();
 // no long-press menu, no pinch or double-tap zoom while the game is on a touch screen
 document.addEventListener('contextmenu', e => { if (touchMode) e.preventDefault(); });
 document.addEventListener('gesturestart', e => { e.preventDefault(); });
 document.addEventListener('dblclick', e => { if (touchMode) e.preventDefault(); });
-function tLook(dx, dy) { const k = .0052 * camera.fov / 74; P.yaw -= dx * k; P.pitch = Math.max(-1.45, Math.min(1.45, P.pitch - dy * k)); }
+function tLook(dx, dy) { const k = .0052 * SET.look * camera.fov / 74; P.yaw -= dx * k; P.pitch = Math.max(-1.45, Math.min(1.45, P.pitch - dy * k)); }
 tEl.addEventListener('touchstart', e => {
   e.preventDefault();
   for (const t of e.changedTouches) {
