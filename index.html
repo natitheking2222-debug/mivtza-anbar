@@ -193,6 +193,7 @@ h1{font:700 clamp(72px,11vw,128px)/.82 var(--display);letter-spacing:.02em;margi
 .sets output{min-width:3.2em;font-variant-numeric:tabular-nums;color:var(--dust)}
 #fsHint{font-size:14px;color:var(--dust);max-width:34ch}
 .quick{display:flex;gap:10px;flex-wrap:wrap;margin:-4px 0 14px}
+a.ghost{color:var(--sand);text-decoration:none;display:inline-block}
 @media (max-width:860px){
   .dossier{grid-template-columns:minmax(0,1fr);gap:24px;align-content:start}
   #objectives{max-width:46vw;min-width:0}
@@ -252,7 +253,7 @@ h1{font:700 clamp(72px,11vw,128px)/.82 var(--display);letter-spacing:.02em;margi
           <button type="button" data-diff="hard" aria-pressed="false">קשה</button>
         </div>
         <button type="button" class="ghost" data-open-settings>הגדרות</button>
-        <button type="button" class="ghost" data-fs>מסך מלא</button>
+        <button type="button" class="ghost" data-fs>מסך מלא</button><a class="ghost" data-fs-out hidden href="https://natitheking2222-debug.github.io/mivtza-anbar/" target="_blank" rel="noopener">פתח על כל המסך</a>
       </div>
       <p id="installNote" hidden><span id="installText"></span><button id="installBtn" class="ghost" type="button" hidden>התקן כאפליקציה</button></p>
       <p class="fine" id="menuNote">המשחק מיועד למקלדת ולעכבר. לחיצה על הכפתור נועלת את סמן העכבר למשחק, ומקש Esc משחרר אותו.</p>
@@ -289,7 +290,7 @@ h1{font:700 clamp(72px,11vw,128px)/.82 var(--display);letter-spacing:.02em;margi
     </div>
     <div class="quick">
       <button type="button" class="ghost" data-open-settings>הגדרות</button>
-      <button type="button" class="ghost" data-fs>מסך מלא</button>
+      <button type="button" class="ghost" data-fs>מסך מלא</button><a class="ghost" data-fs-out hidden href="https://natitheking2222-debug.github.io/mivtza-anbar/" target="_blank" rel="noopener">פתח על כל המסך</a>
     </div>
   </div>
 </div>
@@ -300,7 +301,7 @@ h1{font:700 clamp(72px,11vw,128px)/.82 var(--display);letter-spacing:.02em;margi
     <h1 id="setTitle">הגדרות</h1>
     <dl class="sets">
       <dt>מסך מלא</dt>
-      <dd><button type="button" class="ghost" data-fs>מסך מלא</button><span id="fsHint" hidden></span></dd>
+      <dd><button type="button" class="ghost" data-fs>מסך מלא</button><a class="ghost" data-fs-out hidden href="https://natitheking2222-debug.github.io/mivtza-anbar/" target="_blank" rel="noopener">פתח על כל המסך</a><span id="fsHint" hidden></span></dd>
       <dt>גרפיקה</dt>
       <dd><div class="seg" role="group" aria-label="איכות גרפיקה">
         <button type="button" data-q="auto" aria-pressed="true">אוטומטית</button>
@@ -5610,7 +5611,7 @@ window.addEventListener('touchstart', enableTouch, { passive: true });
 // Android goes full screen when play starts. An iPhone cannot, so there the game is offered as a home-screen app,
 // which opens with no tabs, address bar or toolbar at all.
 const TOPLEVEL = (() => { try { return window.top === window.self; } catch (e) { return false; } })();
-const STANDALONE = navigator.standalone === true || (!!window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches);
+const STANDALONE = TOPLEVEL && (navigator.standalone === true || (!!window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches));
 const IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 let installEvt = null, fsWas = false;
 function updateInstallNote() {
@@ -5653,7 +5654,10 @@ function updateFsUi() {
   const on = !!fsEl(), hint = $('fsHint');
   document.querySelectorAll('[data-fs]').forEach(b => { b.hidden = !FS_OK; b.textContent = on ? 'יציאה ממסך מלא' : 'מסך מלא'; b.setAttribute('aria-pressed', String(on)); });
   let msg = '';
-  if (!FS_OK) msg = STANDALONE ? 'המשחק כבר פתוח על כל המסך.' : IOS ? 'באייפון: כפתור השיתוף ← "הוסף למסך הבית", ואז לפתוח את המשחק מהאייקון. כך הוא נפתח על כל המסך.' : 'הדפדפן כאן לא מאפשר מסך מלא. אפשר לפתוח את המשחק בלשונית משלו ולנסות שם.';
+  const out = !TOPLEVEL && !FS_OK;
+  document.querySelectorAll('[data-fs-out]').forEach(a => { a.hidden = !out; });
+  if (out) msg = 'בתוך Claude הדפדפן לא מאפשר מסך מלא. הכפתור פותח את המשחק בדפדפן' + (IOS ? '. באייפון אחר כך: שיתוף ← "הוסף למסך הבית", ופותחים מהאייקון.' : ', ושם לוחצים על "מסך מלא".') + ' משחק משותף עובד רק כאן, בתוך Claude.';
+  else if (!FS_OK) msg = STANDALONE ? 'המשחק כבר פתוח על כל המסך.' : IOS ? 'באייפון: כפתור השיתוף ← "הוסף למסך הבית", ואז לפתוח את המשחק מהאייקון. כך הוא נפתח על כל המסך.' : 'הדפדפן כאן לא מאפשר מסך מלא. אפשר לפתוח את המשחק בלשונית משלו ולנסות שם.';
   hint.textContent = msg; hint.hidden = !msg;
 }
 function showSettings(on) {
