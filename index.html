@@ -1,8 +1,15 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl">
+<html lang="he" dir="rtl" translate="no">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="מבצע ענבר">
+<meta name="theme-color" content="#14110d">
+<meta name="google" content="notranslate">
+<meta name="format-detection" content="telephone=no">
 <title>מבצע ענבר</title>
 <meta name="claude:search" content="מבצע ענבר הוא משחק יריות טקטי מקורי בגוף ראשון, בתלת-ממד, שרץ בדפדפן. השחקן נע בעיר חוף מדברית עם רחובות, סמטאות, בניינים, דקלים ומסוקים שחגים מעל, נלחם במיליציה, בזומבים, בחייזרים ובדרקונים בעזרת אבירים ודרקונים ידידותיים, מחלץ שלושה רופאים חטופים, משמיד משדר שיבוש ומגיע למזח החילוץ. אפשר לשחק לבד או בצוות של עד ארבעה שחקנים שפותחים את הדף באותו זמן. שליטה במקלדת ועכבר, ממשק בעברית, שמיים כחולים עם עננים וחול בהיר. First-person tactical shooter, FPS, 3D browser game.">
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;800&family=Karantina:wght@400;700&display=swap" rel="stylesheet">
@@ -15,6 +22,8 @@
   --sand:#efe2c4;
   --dust:#b6a27c;
   --signal:#ff8a3c;
+  --sal:env(safe-area-inset-left,0px);
+  --sar:env(safe-area-inset-right,0px);
   --friend:#62d2c6;
   --danger:#e4483a;
   --go:#8fd46a;
@@ -23,7 +32,7 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none !important}
-html,body{height:100%;margin:0;overflow:hidden;background:var(--ink);color:var(--sand);font-family:var(--body);font-size:16px;line-height:1.5}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--ink);color:var(--sand);font-family:var(--body);font-size:16px;line-height:1.5}
 #game{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid var(--friend);outline-offset:3px}
@@ -118,6 +127,12 @@ button:focus-visible{outline:3px solid var(--friend);outline-offset:3px}
 #touch[data-mode="pax"] #tCrouch{display:none}
 #rotate{display:none}
 body.touch{touch-action:none}
+body.touch,body.touch *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+/* keep the controls and the cards clear of the notch, the rounded corners and the home bar */
+.tb{margin:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body.touch #objectives{margin:env(safe-area-inset-top) env(safe-area-inset-right) 0 0}
+body.touch #mapwrap{margin:env(safe-area-inset-top) 0 0 env(safe-area-inset-left)}
+body.touch #vitals,body.touch #ammo,body.touch #radio{margin-top:env(safe-area-inset-top)}
 body.touch #objectives{top:8px;right:8px;min-width:0;max-width:200px;padding:6px 10px}
 body.touch #objectives h2{font-size:17px}
 body.touch #objlist{font-size:12.5px}
@@ -139,7 +154,7 @@ body.touch .keys{display:none}
 }
 
 /* ---------- Screens ---------- */
-.screen{position:fixed;inset:0;overflow:auto;background:linear-gradient(100deg,rgba(20,17,13,.35) 0%,rgba(20,17,13,.9) 46%,rgba(20,17,13,.96) 100%)}
+.screen{position:fixed;inset:0;overflow:auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:linear-gradient(100deg,rgba(20,17,13,.35) 0%,rgba(20,17,13,.9) 46%,rgba(20,17,13,.96) 100%)}
 .dossier{min-height:100%;display:grid;grid-template-columns:minmax(0,34rem) minmax(0,20rem);gap:40px;align-content:center;justify-content:start;padding:40px clamp(16px,6vw,84px)}
 .eyebrow{font-size:14px;font-weight:600;letter-spacing:.2em;color:var(--signal);margin:0}
 h1{font:700 clamp(72px,11vw,128px)/.82 var(--display);letter-spacing:.02em;margin:6px 0 16px;color:var(--sand);text-wrap:balance}
@@ -155,6 +170,8 @@ h1{font:700 clamp(72px,11vw,128px)/.82 var(--display);letter-spacing:.02em;margi
 .primary:hover{filter:brightness(1.1)}
 .ghost{background:transparent;border:1px solid var(--dust);border-radius:4px;padding:10px 20px;font-weight:600}
 .fine{font-size:14px;color:var(--dust);margin:14px 0 0}
+#installNote{order:1;max-width:60ch;margin:12px 0;padding:8px 12px;border:1px solid var(--signal);border-radius:4px;font-size:14px;color:var(--sand)}
+#installBtn{margin-inline-start:8px;padding:4px 14px}
 .keys{align-self:center;background:var(--panel);border:1px solid rgba(182,162,124,.35);border-radius:4px;padding:16px 18px}
 .keys h2{font:700 26px/1 var(--display);letter-spacing:.06em;margin:0 0 10px;color:var(--signal)}
 .keys dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:15px}
@@ -228,6 +245,7 @@ h1{font:700 clamp(72px,11vw,128px)/.82 var(--display);letter-spacing:.02em;margi
           <button type="button" data-q="fast" aria-pressed="false">גרפיקה מהירה</button>
         </div>
       </div>
+      <p id="installNote" hidden><span id="installText"></span><button id="installBtn" class="ghost" type="button" hidden>התקן כאפליקציה</button></p>
       <p class="fine" id="menuNote">המשחק מיועד למקלדת ולעכבר. לחיצה על הכפתור נועלת את סמן העכבר למשחק, ומקש Esc משחרר אותו.</p>
       <p class="fine" id="netNote"></p>
     </div>
@@ -1930,7 +1948,7 @@ mflash.visible = false; gunScene.add(mflash);
 // ============================================================
 let AC = null, master = null, noiseBuf = null;
 function initAudio() {
-  if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
+  if (AC) { if (AC.state !== 'running') { try { const p = AC.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* stays silent until the next tap */ } } return; }
   try {
     AC = new (window.AudioContext || window.webkitAudioContext)();
     master = AC.createGain(); master.gain.value = 0.55; master.connect(AC.destination);
@@ -3203,14 +3221,17 @@ function renderObjectives() {
 function makeMarker(cls) { const d = document.createElement('div'); d.className = 'marker ' + cls; d.innerHTML = '<b></b><span></span>'; $('markers').appendChild(d); return d; }
 const mkH = [makeMarker('h'), makeMarker('h'), makeMarker('h')], mkJ = makeMarker('j'), mkX = makeMarker('x'), mkT = [makeMarker('t'), makeMarker('t'), makeMarker('t')], mkV = [makeMarker('v'), makeMarker('v')];
 const v3 = new THREE.Vector3();
+let safeL = 0, safeR = 0;       // the notch side of a phone held sideways
+function readSafe() { const cs = getComputedStyle(document.documentElement); safeL = parseFloat(cs.getPropertyValue('--sal')) || 0; safeR = parseFloat(cs.getPropertyValue('--sar')) || 0; }
 function placeMarker(el, x, y, z, show, label) {
   if (!show) { el.style.display = 'none'; return; }
   el.style.display = '';
   const Wd = window.innerWidth, Hd = window.innerHeight;
   v3.set(x, y, z).project(camera);
   let sx, sy;
-  if (v3.z > 1) { sx = -v3.x > 0 ? Wd - 44 : 44; sy = Hd / 2; }
-  else { sx = Math.max(44, Math.min(Wd - 44, (v3.x * .5 + .5) * Wd)); sy = Math.max(70, Math.min(Hd - 110, (-v3.y * .5 + .5) * Hd)); }
+  const mL = 44 + safeL, mR = Wd - 44 - safeR;
+  if (v3.z > 1) { sx = -v3.x > 0 ? mR : mL; sy = Hd / 2; }
+  else { sx = Math.max(mL, Math.min(mR, (v3.x * .5 + .5) * Wd)); sy = Math.max(70, Math.min(Hd - 110, (-v3.y * .5 + .5) * Hd)); }
   el.style.transform = 'translate(' + sx.toFixed(0) + 'px,' + sy.toFixed(0) + 'px) translate(-50%,-50%)';
   el.lastChild.textContent = (label ? label + ' · ' : '') + Math.round(Math.hypot(x - P.x, z - P.z)) + ' מ׳';
 }
@@ -3346,7 +3367,7 @@ function startGame() {
   if (touchMode) goFullscreen(); else lockPointer();
 }
 function pauseGame() { if (state !== 'playing') return; state = 'paused'; show('pause', true); for (const k in keys) keys[k] = false; mouse.l = mouse.r = false; if (document.pointerLockElement === canvas) document.exitPointerLock(); }
-function resumeGame() { if (state !== 'paused') return; state = 'playing'; show('pause', false); if (touchMode) { noLock = true; goFullscreen(); } else { noLock = false; lockPointer(); } }
+function resumeGame() { if (state !== 'paused') return; initAudio(); state = 'playing'; show('pause', false); if (touchMode) { noLock = true; goFullscreen(); } else { noLock = false; lockPointer(); } }
 function toMenu() { state = 'menu'; ride = null; mountedM.visible = false; netSend(); dropRemotes(); updateNetNote(); scoped = false; $('scope').hidden = true; show('pause', false); show('end', false); show('hud', false); show('menu', true); camera.fov = 60; camera.updateProjectionMatrix(); }
 
 // ---------- input ----------
@@ -3410,20 +3431,68 @@ document.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', (
 // ---------- touch: a stick under the left thumb, look with the right, buttons beside it ----------
 let qPicked = false, touchMode = false, stickId = null, sx0 = 0, sy0 = 0, lookId = null, lx0 = 0, ly0 = 0, fireId = null, fx0 = 0, fy0 = 0;
 const tEl = $('touch'), stick = $('tstick');
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+let wake = null;
+function keepAwake() {
+  try { if (navigator.wakeLock && !wake) navigator.wakeLock.request('screen').then(w => { wake = w; w.addEventListener('release', () => { wake = null; }); }, () => {}); } catch (e) { /* the screen may dim; play goes on */ }
+}
 function goFullscreen() {
   try {
-    const el = document.documentElement, fn = el.requestFullscreen || el.webkitRequestFullscreen;
-    if (fn && !document.fullscreenElement) { const p = fn.call(el); if (p && p.catch) p.catch(() => {}); }
+    const el = document.documentElement;
+    if (!fsEl() && !IOS) {     // an iPhone has no full screen, and on an iPad it brings a system "typing" alert into the fight
+      let p = null;
+      if (el.requestFullscreen) p = el.requestFullscreen({ navigationUI: 'hide' }); else if (el.webkitRequestFullscreen) p = el.webkitRequestFullscreen();
+      if (p && p.catch) p.catch(() => {});
+    }
     if (screen.orientation && screen.orientation.lock) { const q = screen.orientation.lock('landscape'); if (q && q.catch) q.catch(() => {}); }
   } catch (e) { /* the game still runs in the page as it is */ }
+  keepAwake();
 }
 function enableTouch() {
   if (touchMode) return;
   touchMode = true; noLock = true; document.body.classList.add('touch'); tEl.hidden = false;
   $('menuNote').textContent = 'שליטה במגע: מקל תנועה בצד שמאל של המסך, גרירה בצד ימין כדי להביט, וכפתורי ירי, כוונת ופעולה ליד האגודל הימני.';
   if (!qPicked) { perfN = 400; setQuality('fast'); }       // phones start on the lighter graphics
+  updateInstallNote();
 }
 window.addEventListener('touchstart', enableTouch, { passive: true });
+
+// ---------- phone: no browser bars ----------
+// Android goes full screen when play starts. An iPhone cannot, so there the game is offered as a home-screen app,
+// which opens with no tabs, address bar or toolbar at all.
+const TOPLEVEL = (() => { try { return window.top === window.self; } catch (e) { return false; } })();
+const STANDALONE = navigator.standalone === true || (!!window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches);
+const IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let installEvt = null, fsWas = false;
+function updateInstallNote() {
+  const el = $('installNote'); if (!el) return;
+  let msg = '';
+  if (TOPLEVEL && !STANDALONE && (LITE || touchMode)) {
+    if (installEvt) msg = 'אפשר להתקין את המשחק כאפליקציה. הוא ייפתח מהמסך הראשי על מסך מלא, בלי הסרגלים של הדפדפן.';
+    else if (IOS) msg = 'כדי לשחק על מסך מלא, בלי הלשוניות והסרגלים של הדפדפן: לחץ על כפתור השיתוף, בחר "הוסף למסך הבית", ופתח את המשחק מהאייקון החדש.';
+  }
+  $('installText').textContent = msg; $('installBtn').hidden = !installEvt || !msg; el.hidden = !msg;
+}
+if (TOPLEVEL && /^https?:$/.test(location.protocol)) {
+  const link = (rel, href, sizes) => { const l = document.createElement('link'); l.rel = rel; l.href = href; if (sizes) { l.type = 'image/png'; l.setAttribute('sizes', sizes); } document.head.appendChild(l); };
+  link('manifest', 'manifest.webmanifest'); link('apple-touch-icon', 'icon-180.png', '180x180'); link('icon', 'icon-192.png', '192x192');
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; updateInstallNote(); });
+  window.addEventListener('appinstalled', () => { installEvt = null; updateInstallNote(); });
+}
+$('installBtn').addEventListener('click', () => {
+  const ev = installEvt; if (!ev) return;
+  installEvt = null;
+  try { ev.prompt(); if (ev.userChoice && ev.userChoice.then) ev.userChoice.then(updateInstallNote, updateInstallNote); else updateInstallNote(); } catch (e) { updateInstallNote(); }
+});
+updateInstallNote();
+// leaving full screen (the back gesture) pauses, and "continue" goes back in
+function fsChanged() { const on = !!fsEl(); if (touchMode && fsWas && !on && state === 'playing') pauseGame(); fsWas = on; }
+document.addEventListener('fullscreenchange', fsChanged); document.addEventListener('webkitfullscreenchange', fsChanged);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (touchMode && state === 'playing') pauseGame(); } else if (touchMode && state === 'playing') keepAwake(); });
+// no long-press menu, no pinch or double-tap zoom while the game is on a touch screen
+document.addEventListener('contextmenu', e => { if (touchMode) e.preventDefault(); });
+document.addEventListener('gesturestart', e => { e.preventDefault(); });
+document.addEventListener('dblclick', e => { if (touchMode) e.preventDefault(); });
 function tLook(dx, dy) { const k = .0052 * camera.fov / 74; P.yaw -= dx * k; P.pitch = Math.max(-1.45, Math.min(1.45, P.pitch - dy * k)); }
 tEl.addEventListener('touchstart', e => {
   e.preventDefault();
@@ -3472,6 +3541,7 @@ tbtn('tPause', () => pauseGame());
 // ---------- loop ----------
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
+  readSafe(); setTimeout(readSafe, 350);       // iOS updates the insets a moment after the turn
   renderer.setSize(w, h, false);
   camera.aspect = gunCam.aspect = w / h; camera.updateProjectionMatrix(); gunCam.updateProjectionMatrix();
 }
