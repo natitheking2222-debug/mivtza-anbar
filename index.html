@@ -1663,7 +1663,9 @@ function wxPlan(seed) {
   const r = rng(seed); let t = 0, last = -1;
   const hold = (kind, len) => { wxTL.push(t, t + len, kind); t += len; };
   wxTL.length = 0; wxSeed = seed | 0; wxSeg = 0;
-  hold(0, 48 + r() * 24);                            // a mission starts clear; the first change is on its way within the first minute or so
+  // a mission opens in a thunderstorm: rain and lightning from the first second, easing off into clear sky after about two minutes
+  hold(4, 75 + r() * 20); t += 24; hold(3, 16 + r() * 8); t += 22; hold(2, 8 + r() * 6); t += 36;
+  hold(0, 70 + r() * 30);
   for (let ep = 0; t < 3600; ep++) {
     // 0: a spell of sea mist, 1: a shower, 2: a front with a thunderstorm at its heart (always the second act, rare afterwards)
     const kind = ep === 0 ? (r() < .5 ? 0 : 1) : ep === 1 ? 2 : r() < .3 && last !== 2 ? 2 : r() < .5 ? 0 : 1;
