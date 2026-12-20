@@ -241,8 +241,9 @@ h1{font:700 clamp(72px,11vw,128px)/.82 var(--display);letter-spacing:.02em;margi
           <button type="button" data-diff="hard" aria-pressed="false">קשה</button>
         </div>
         <div class="seg" role="group" aria-label="איכות גרפיקה">
-          <button type="button" data-q="high" aria-pressed="true">גרפיקה מלאה</button>
-          <button type="button" data-q="fast" aria-pressed="false">גרפיקה מהירה</button>
+          <button type="button" data-q="auto" aria-pressed="true">גרפיקה אוטומטית</button>
+          <button type="button" data-q="high" aria-pressed="false">מלאה</button>
+          <button type="button" data-q="fast" aria-pressed="false">מהירה</button>
         </div>
       </div>
       <p id="installNote" hidden><span id="installText"></span><button id="installBtn" class="ghost" type="button" hidden>התקן כאפליקציה</button></p>
@@ -441,8 +442,16 @@ function flowNext(c, r, f) {
 const canvas = $('game');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 const DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+// Address-bar switches for checking the graphics: ?shot=1 (no automatic quality change), ?lite=1 (the phone path on a computer).
+const QS = location.search || '', SHOT = /[?&]shot=1/.test(QS);
+// What the weather is doing right now, each 0..1 (wind in metres a second). The weather system writes these every frame; anything may read them.
+const WX = { rain: 0, wet: 0, fog: 0, dark: 0, flash: 0, windX: 0, windZ: 0 };
+// Debug switches that parts of the graphics offer to photo mode, reached as __ambar.hooks.name(...).
+const HOOKS = {};
+// Things one part of the graphics builds and another may need at run time (GFX.ground, GFX.sea, GFX.puddleMat ...).
+const GFX = {};
 // Phones and tablets start on the light path: no shadow map, half-size big textures, no relief maps.
-const LITE = (!!window.matchMedia && matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+const LITE = /[?&]lite=1/.test(QS) || (!!window.matchMedia && matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 renderer.setPixelRatio(LITE ? 1 : DPR);
 renderer.autoClear = false;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -460,7 +469,7 @@ const GROUND_W = 31 * CELL, MAP_D = ROWS * CELL;
 // Late-afternoon sun, low in the south-west: long shadows, warm facades.
 const SUN = new THREE.Vector3(-0.62, 0.55, 0.68).normalize();
 const MAPC = new THREE.Vector3(COLS * CELL / 2, 0, MAP_D / 2);
-scene.add(new THREE.HemisphereLight(lin(0xcfe0f5), lin(0xc19f73), 0.15));
+const hemi = new THREE.HemisphereLight(lin(0xcfe0f5), lin(0xc19f73), 0.15); scene.add(hemi);
 const sun = new THREE.DirectionalLight(lin(0xffe2b4), 1.9);
 sun.position.copy(MAPC).addScaledVector(SUN, 230); sun.target.position.copy(MAPC); scene.add(sun, sun.target);
 sun.castShadow = !LITE;
@@ -469,10 +478,10 @@ sun.castShadow = !LITE;
   sh.mapSize.set(sz, sz); sh.camera.left = -104; sh.camera.right = 104; sh.camera.top = 100; sh.camera.bottom = -100; sh.camera.near = 30; sh.camera.far = 480;
   sh.bias = -0.0005; sh.normalBias = 0.05; sh.camera.updateProjectionMatrix();
 }
-gunScene.add(new THREE.HemisphereLight(lin(0xdfe9f5), lin(0x8a7350), 0.15));
+const gunHemi = new THREE.HemisphereLight(lin(0xdfe9f5), lin(0x8a7350), 0.15); gunScene.add(gunHemi);
 const gunSun = new THREE.DirectionalLight(lin(0xffe2b4), 1.8); gunScene.add(gunSun);
-let gfxQ = LITE ? 'fast' : 'high';
-function gfxQuality(q) { gfxQ = q === 'fast' ? 'fast' : 'high'; sun.castShadow = gfxQ === 'high'; renderer.setPixelRatio(gfxQ === 'high' ? DPR : 1); }
+// How much scenery to draw: 'high' or 'fast'. Resolution, shadows and the picture pass are set next to it by the quality system (see aqApply).
+let gfxQ = 'high';
 
 function rng(seed) { let a = seed >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function canvasTex(w, h, draw, repeat) {
@@ -1216,6 +1225,12 @@ const cloudDome = new THREE.Mesh(new THREE.SphereGeometry(560, 40, 10, 0, Math.P
 cloudDome.renderOrder = -2;
 const sunDisc = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.sunGlow, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, transparent: true }));
 sunDisc.scale.setScalar(230); sunDisc.renderOrder = -1;
+scene.add(skyDome, cloudDome, sunDisc);
+
+// ---------- weather ----------
+// Runs every frame, also on the menu and in photo mode: sky, fog, light, rain, lightning.
+function wxFrame(t, dt) {}
+
 {
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(GROUND_W, MAP_D), new THREE.MeshStandardMaterial({ map: TEX.ground, normalMap: bumpTex(TEX.ground, 2.6, false, 1024), roughness: .94 }));
   ground.rotation.x = -Math.PI / 2; ground.position.set(GROUND_W / 2, 0, MAP_D / 2); ground.receiveShadow = true; scene.add(ground);
@@ -1232,8 +1247,11 @@ sunDisc.scale.setScalar(230); sunDisc.renderOrder = -1;
     const m = new THREE.Mesh(geo, pudMat); m.rotation.set(-Math.PI / 2, 0, pr() * 6); m.scale.set(1 + pr() * 1.3, .6 + pr() * .8, 1); m.position.set(cx(c) + (pr() - .5) * 2, .012, cx(r) + (pr() - .5) * 2);
     m.receiveShadow = true; m.renderOrder = -.6; scene.add(m); made++;
   }
-  scene.add(skyDome, cloudDome, sunDisc);
+  GFX.ground = ground; GFX.sea = sea; GFX.puddleMat = pudMat;
 }
+// Runs every frame: whatever the ground itself needs (wet streets, puddles).
+function groundFrame(t, dt) {}
+
 const _qi = new THREE.Quaternion();
 // lens flare: a glow over the sun and a few faint ghosts along the line through the middle of the frame
 const flare = [];
@@ -1287,6 +1305,7 @@ function gfxFrame(t, dt) {
     mp[j] = cxm + ((((bx0 - cxm) % 24) + 36) % 24) - 12; mp[j + 1] = Math.max(.1, cym + ((((by0 - cym) % 12) + 18) % 12) - 6); mp[j + 2] = czm + ((((bz0 - czm) % 24) + 36) % 24) - 12;
   }
   motes.geometry.attributes.position.needsUpdate = true;
+  wxFrame(t, dt); groundFrame(t, dt); plantFrame(t, dt);
 }
 
 // ---------- dune rim and far hills around the play area ----------
@@ -1318,6 +1337,9 @@ function terrainH(x, z) {
   geo.setIndex(idx); geo.computeVertexNormals();
   const hills = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: TEX.sand, vertexColors: true, roughness: 1, normalMap: bumpTex(TEX.sand, 2.5, true) })); hills.receiveShadow = true; scene.add(hills);
 }
+// Runs every frame: whatever the plants need (wind in the grass and the palms).
+function plantFrame(t, dt) {}
+
 // grass tufts and scrub, instanced
 {
   const r = rng(101), dummy = new THREE.Object3D(), tintC = new THREE.Color();
@@ -1572,6 +1594,11 @@ function doctorBody(i) {
   arm(b, -.215, 1.41, 0, -.24, 1.15, .02, -.22, .92, -.04, COAT, 0, skin);
   return b.geo();
 }
+
+// ---------- zombies, aliens, knights ----------
+// Runs for kinds 1, 2 and 4 right after the shared walk animation, on host and guest: whatever those creatures do beyond walking.
+function creaturePose(e, dt) {}
+
 function zombieBody(k) {
   const b = new Parts(), u = new Parts(), flesh = [0x7d9a6b, 0x8aa07a, 0x6f8c66][k % 3], rag = [0x4a4038, 0x3c4640, 0x5a4a3c][k % 3], dark = 0x231e1a;
   b.cyl(.17, .175, .16, 0, .96, 0, rag, 3, { seg: 12, sz: .62 });
@@ -2338,6 +2365,7 @@ function animEnemy(e, px, pz, dt) {
   if (e.flashT > 0) { e.flashT -= dt; e.flash.visible = e.flashT > 0; }
   if (e.f.arm) { e.swing = Math.max(0, e.swing - dt); e.f.arm.rotation.x = .3 + 1.6 * (e.swing / .35); }
   e.g.position.set(e.x, e.y, e.z); e.g.rotation.y = e.yaw;
+  if (e.kind === 1 || e.kind === 2 || e.kind === 4) creaturePose(e, dt);
 }
 function dragonPose(e, dt) {
   e.walk += dt * 9;
@@ -3425,11 +3453,16 @@ function setDiff(k) {
   document.querySelectorAll('[data-diff]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.diff === k)));
 }
 document.querySelectorAll('[data-diff]').forEach(b => b.addEventListener('click', () => setDiff(b.dataset.diff)));
-function setQuality(q) { gfxQuality(q); document.querySelectorAll('[data-q]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.q === gfxQ))); }
-document.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => { perfN = 400; qPicked = true; setQuality(b.dataset.q); }));
+// user: true when the player (or a saved choice) picks a mode; without it the current mode is only applied again.
+function setQuality(q, user) {
+  if (user) { qMode = q === 'high' || q === 'fast' ? q : 'auto'; aqL = 0; aqEma = 16; aqT = 0; aqTop = 0; aqHold = 0; aqProbe = false; aqGap = 30; aqCalm = 0; }
+  aqApply();
+  document.querySelectorAll('[data-q]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.q === qMode)));
+}
+document.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => setQuality(b.dataset.q, true)));
 
 // ---------- touch: a stick under the left thumb, look with the right, buttons beside it ----------
-let qPicked = false, touchMode = false, stickId = null, sx0 = 0, sy0 = 0, lookId = null, lx0 = 0, ly0 = 0, fireId = null, fx0 = 0, fy0 = 0;
+let touchMode = false, stickId = null, sx0 = 0, sy0 = 0, lookId = null, lx0 = 0, ly0 = 0, fireId = null, fx0 = 0, fy0 = 0;
 const tEl = $('touch'), stick = $('tstick');
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
 let wake = null;
@@ -3452,7 +3485,6 @@ function enableTouch() {
   if (touchMode) return;
   touchMode = true; noLock = true; document.body.classList.add('touch'); tEl.hidden = false;
   $('menuNote').textContent = 'שליטה במגע: מקל תנועה בצד שמאל של המסך, גרירה בצד ימין כדי להביט, וכפתורי ירי, כוונת ופעולה ליד האגודל הימני.';
-  if (!qPicked) { perfN = 400; setQuality('fast'); }       // phones start on the lighter graphics
   updateInstallNote();
 }
 window.addEventListener('touchstart', enableTouch, { passive: true });
@@ -3538,20 +3570,161 @@ tbtn('tUp', () => { keys.Space = true; }, () => { keys.Space = false; });
 tbtn('tDown', () => { keys.KeyC = true; }, () => { keys.KeyC = false; });
 tbtn('tPause', () => pauseGame());
 
+// ---------- the picture: what happens to a frame after it is drawn ----------
+// On a computer every frame is drawn into a float buffer first and then, on its way to the screen, gets a glow around bright things,
+// shafts of light from the sun, film-like colour and a little grain. Phones draw straight to the screen (?post=0 does the same here).
+const POST = { can: false, on: false, w: 0, h: 0, rt: null, bloom: .46, shaft: 1.0, vig: .27, grain: .018 };
+POST.can = !LITE && renderer.capabilities.isWebGL2 && !!renderer.extensions.get('EXT_color_buffer_float') && !/[?&]post=0/.test(QS);
+const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), postScene = new THREE.Scene(), postQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), null), _bufSize = new THREE.Vector2();
+postQuad.frustumCulled = false; postScene.add(postQuad);
+const postMat = (fs, uniforms) => new THREE.ShaderMaterial({ uniforms, vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: fs, depthTest: false, depthWrite: false });
+// what is bright enough to glow
+const brightMat = postMat(`uniform sampler2D tex; uniform float expo, thr, knee; varying vec2 vUv;
+void main() { vec3 c = clamp(texture2D(tex, vUv).rgb * expo, 0.0, 16.0); float l = max(c.r, max(c.g, c.b)), w = clamp((l - thr) / knee, 0.0, 1.0); gl_FragColor = vec4(c * w * w * (3.0 - 2.0 * w), 1.0); }`,
+  { tex: { value: null }, expo: { value: 1 }, thr: { value: 1.15 }, knee: { value: .7 } });
+const blurMat = postMat(`uniform sampler2D tex; uniform vec2 dir; varying vec2 vUv;
+void main() { vec3 c = texture2D(tex, vUv).rgb * 0.227027; c += (texture2D(tex, vUv + dir * 1.3846).rgb + texture2D(tex, vUv - dir * 1.3846).rgb) * 0.316216; c += (texture2D(tex, vUv + dir * 3.2308).rgb + texture2D(tex, vUv - dir * 3.2308).rgb) * 0.07027; gl_FragColor = vec4(c, 1.0); }`,
+  { tex: { value: null }, dir: { value: new THREE.Vector2() } });
+// light smeared away from the sun's place in the frame: whatever stands in front of the sun cuts shadows into it
+const shaftMat = postMat(`uniform sampler2D tex; uniform vec2 sun; uniform float aspect; varying vec2 vUv;
+void main() {
+  vec2 d = (sun - vUv) * (0.92 / 30.0), uv = vUv; vec3 sum = vec3(0.0); float w = 1.0;
+  for (int i = 0; i < 30; i++) {
+    float m = 1.0 - smoothstep(0.02, 0.36, length((uv - sun) * vec2(aspect, 1.0)));
+    sum += texture2D(tex, clamp(uv, 0.0, 1.0)).rgb * m * w; w *= 0.957; uv += d;
+  }
+  gl_FragColor = vec4(sum / 11.0, 1.0);
+}`, { tex: { value: null }, sun: { value: new THREE.Vector2(.5, .5) }, aspect: { value: 1 } });
+// the same film curve three.js uses on the direct path (ACES), then colour, vignette and grain
+const compMat = postMat(`uniform sampler2D tHdr, tB1, tB2, tB3, tShaft; uniform float expo, bloom, shaft, time, vig, grain; uniform vec3 shaftCol; uniform vec2 res; varying vec2 vUv;
+vec3 fit(vec3 v) { vec3 a = v * (v + 0.0245786) - 0.000090537; vec3 b = v * (0.983729 * v + 0.4329510) + 0.238081; return a / b; }
+float hash(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+void main() {
+  vec3 c = max(texture2D(tHdr, vUv).rgb, 0.0) * expo;
+  c += (texture2D(tB1, vUv).rgb * 0.5 + texture2D(tB2, vUv).rgb * 0.32 + texture2D(tB3, vUv).rgb * 0.18) * bloom;
+  c += texture2D(tShaft, vUv).rgb * shaftCol * shaft;
+  c /= 0.6;
+  c = mat3(0.59719, 0.07600, 0.02840, 0.35458, 0.90834, 0.13383, 0.04823, 0.01566, 0.83777) * c;
+  c = fit(c);
+  c = clamp(mat3(1.60475, -0.10208, -0.00327, -0.53108, 1.10813, -0.07276, -0.07367, -0.00605, 1.07602) * c, 0.0, 1.0);
+  vec3 s = mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c));
+  float l = dot(s, vec3(0.2126, 0.7152, 0.0722));
+  s = mix(vec3(l), s, 1.06);
+  s = (s - 0.5) * 1.04 + 0.5;
+  s *= mix(vec3(0.97, 1.0, 1.035), vec3(1.025, 1.0, 0.97), smoothstep(0.15, 0.85, l));
+  s *= 1.0 - vig * smoothstep(0.36, 0.84, length((vUv - 0.5) * vec2(1.08, 1.0)));
+  s += (hash(vUv * res + fract(time) * 61.0) - 0.5) * grain;
+  gl_FragColor = vec4(s, 1.0);
+}`, { tHdr: { value: null }, tB1: { value: null }, tB2: { value: null }, tB3: { value: null }, tShaft: { value: null }, expo: { value: 1 }, bloom: { value: 0 }, shaft: { value: 0 }, time: { value: 0 }, vig: { value: 0 }, grain: { value: 0 }, shaftCol: { value: lin(0xffdcaa) }, res: { value: new THREE.Vector2(1, 1) } });
+// the sun itself, far brighter than anything a screen can show: only the picture pass can make something of it
+const sunCore = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.sunGlow, color: lin(0xfff1d6).multiplyScalar(18), blending: THREE.AdditiveBlending, depthWrite: false, fog: false, transparent: true }));
+sunCore.scale.setScalar(84); sunCore.renderOrder = -1; sunCore.visible = false; scene.add(sunCore);
+function postTargets() {
+  const sz = renderer.getDrawingBufferSize(_bufSize), w = sz.x, h = sz.y;
+  if (POST.w === w && POST.h === h) return;
+  POST.w = w; POST.h = h;
+  if (!POST.rt) {
+    POST.rt = new THREE.WebGLMultisampleRenderTarget(w, h, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, depthBuffer: true, stencilBuffer: false }); POST.rt.samples = 4;
+    const mk = () => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, depthBuffer: false, stencilBuffer: false });
+    POST.b0 = mk(); POST.b1 = [mk(), mk()]; POST.b2 = [mk(), mk()]; POST.b3 = [mk(), mk()]; POST.sh = [mk(), mk()];
+  }
+  POST.rt.setSize(w, h);
+  const sub = (t, d) => t.setSize(Math.max(2, w >> d), Math.max(2, h >> d));
+  sub(POST.b0, 1); for (const t of POST.b1) sub(t, 2); for (const t of POST.b2) sub(t, 3); for (const t of POST.b3) sub(t, 4); for (const t of POST.sh) sub(t, 2);
+  compMat.uniforms.res.value.set(w, h);
+}
+function postPass(mat, target) { postQuad.material = mat; renderer.setRenderTarget(target); renderer.render(postScene, postCam); }
+function postBlur(src, pair) {
+  blurMat.uniforms.tex.value = src.texture; blurMat.uniforms.dir.value.set(1 / src.width, 0); postPass(blurMat, pair[0]);
+  blurMat.uniforms.tex.value = pair[0].texture; blurMat.uniforms.dir.value.set(0, 1 / pair[0].height); postPass(blurMat, pair[1]);
+}
+let postChecked = false;
+function postDraw(t) {
+  const u = compMat.uniforms, ex = renderer.toneMappingExposure;
+  brightMat.uniforms.tex.value = POST.rt.texture; brightMat.uniforms.expo.value = ex; postPass(brightMat, POST.b0);
+  postBlur(POST.b0, POST.b1); postBlur(POST.b1[1], POST.b2); postBlur(POST.b2[1], POST.b3);
+  // shafts only while the sun is in or near the frame and not behind cloud
+  _v.copy(SUN).multiplyScalar(500).add(camera.position).project(camera);
+  let k = _v.z < 1 ? Math.max(0, Math.min(1, (1.5 - Math.max(Math.abs(_v.x), Math.abs(_v.y))) / .45)) * (1 - WX.dark) : 0;
+  if (k > .01) {
+    shaftMat.uniforms.tex.value = POST.b0.texture; shaftMat.uniforms.sun.value.set(_v.x * .5 + .5, _v.y * .5 + .5); shaftMat.uniforms.aspect.value = POST.w / POST.h;
+    postPass(shaftMat, POST.sh[0]);
+    blurMat.uniforms.tex.value = POST.sh[0].texture; blurMat.uniforms.dir.value.set(1 / POST.sh[0].width, 1 / POST.sh[0].height); postPass(blurMat, POST.sh[1]);
+  } else k = 0;
+  u.tHdr.value = POST.rt.texture; u.tB1.value = POST.b1[1].texture; u.tB2.value = POST.b2[1].texture; u.tB3.value = POST.b3[1].texture; u.tShaft.value = POST.sh[1].texture;
+  u.expo.value = ex; u.bloom.value = POST.bloom; u.shaft.value = POST.shaft * k; u.time.value = t; u.vig.value = POST.vig; u.grain.value = REDUCED ? 0 : POST.grain;
+  postPass(compMat, null);
+  if (!postChecked) {                                   // a graphics driver that cannot do this says so once: then draw straight to the screen for good
+    postChecked = true;
+    if (renderer.getContext().getError() !== 0) { POST.can = false; aqApply(); }
+  }
+}
+
+// ---------- how sharp the device can afford to draw ----------
+// 'auto' starts with everything on and steps down while frames run slow (and tries a step back up after a calm stretch);
+// 'high' and 'fast' stay where they are put. Each step: share of the full resolution, shadows, picture pass, scenery detail.
+const AQ_STEPS = [{ s: 1, sh: true, post: true, q: 'high' }, { s: .85, sh: true, post: true, q: 'high' }, { s: .72, sh: true, post: false, q: 'high' }, { s: .72, sh: false, post: false, q: 'fast' }, { s: .6, sh: false, post: false, q: 'fast' }, { s: .5, sh: false, post: false, q: 'fast' }];
+let qMode = 'auto', aqL = 0, aqEma = 16, aqT = 0, aqSkip = 0, aqTop = 0, aqHold = 0, aqProbe = false, aqGap = 30, aqCalm = 0;
+function aqApply() {
+  const st = qMode === 'high' ? AQ_STEPS[0] : qMode === 'fast' ? AQ_STEPS[3] : AQ_STEPS[aqL];
+  const w = window.innerWidth, h = window.innerHeight;
+  // never more pixels than the screen has, nor more than this kind of device can be expected to fill
+  const cap = Math.min(window.devicePixelRatio || 1, LITE ? 2 : 1.5, Math.sqrt((LITE ? 1.7e6 : 4.2e6) / Math.max(1, w * h)));
+  const pr = qMode === 'fast' ? Math.min(1, cap) : Math.max(.5, cap * st.s);
+  gfxQ = st.q;
+  if (sun.castShadow !== st.sh) sun.castShadow = st.sh;
+  if (Math.abs(renderer.getPixelRatio() - pr) > .01) renderer.setPixelRatio(pr);
+  const post = POST.can && st.post;
+  if (post !== POST.on) {
+    POST.on = post; renderer.toneMapping = post ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping; sunCore.visible = post;
+    $('lens').style.opacity = post ? '0' : '';
+    if (!post) renderer.setRenderTarget(null);
+  }
+  if (post) postTargets();
+  aqSkip = 20;
+}
+// raw: seconds since the frame before
+function aqTick(raw, test) {
+  if (qMode !== 'auto' || raw <= 0 || raw > .25) return;                 // a stall is not a slow frame
+  if (!test && (SHOT || document.hidden)) return;
+  if (aqSkip > 0) { aqSkip--; return; }
+  aqEma += (raw * 1000 - aqEma) * .05; aqT += raw; aqCalm += raw;
+  if (aqT < 1.5) return;
+  aqT = 0;
+  if (aqHold > 0) { aqHold -= 1.5; return; }
+  const last = AQ_STEPS.length - 1;
+  if (aqEma > 21.5) {
+    if (aqL < last) {                                                      // slow: one step down
+      if (!aqTop) aqTop = aqEma;
+      aqL++; if (aqProbe) aqGap = Math.min(240, aqGap * 2);
+      aqProbe = false; aqCalm = 0; aqEma = 16; aqApply();
+    } else if (aqTop && aqEma > aqTop * .9) {
+      // All the way down and no faster than at the top: resolution and shadows are not what holds this device back
+      // (a browser capped at 30 frames a second looks like this). Go back up and stay there.
+      aqL = 1; aqHold = 1e9; aqTop = 0; aqEma = 16; aqApply();
+    } else aqTop = 0;
+  } else if (aqEma < 18.2 && aqL > 0 && aqCalm > aqGap) {
+    aqL--; aqProbe = true; aqCalm = 0; aqTop = 0; aqEma = 16; aqApply();   // smooth for a while: try one step better
+  } else { aqTop = 0; if (aqCalm > 6) aqProbe = false; }
+}
+
 // ---------- loop ----------
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
   readSafe(); setTimeout(readSafe, 350);       // iOS updates the insets a moment after the turn
   renderer.setSize(w, h, false);
+  aqApply();
   camera.aspect = gunCam.aspect = w / h; camera.updateProjectionMatrix(); gunCam.updateProjectionMatrix();
 }
 window.addEventListener('resize', resize); resize();
-let last = 0, perfN = 0, perfSum = 0;
+let last = 0;
 function frame(ms) {
   requestAnimationFrame(frame);
+  DBG.ready = true;
   const t = ms / 1000, raw = t - last || 0, dt = Math.min(.05, raw); last = t;
-  if (state === 'playing' && gfxQ === 'high' && perfN < 400) { perfN++; if (perfN > 100) perfSum += Math.min(.2, raw); if (perfN === 400 && perfSum / 300 > .036) { setQuality('fast'); banner('הגרפיקה הותאמה למחשב הזה'); } }
-  if (state === 'playing' || (state === 'paused' && NET.active && NET.remotes.size)) update(dt, t);
+  aqTick(raw);
+  if (photo && photo.freeze) { /* the world holds still for the picture */ }
+  else if (state === 'playing' || (state === 'paused' && NET.active && NET.remotes.size)) update(dt, t);
   else if (state === 'menu') {
     const a = REDUCED ? .6 : t * .05;
     camera.position.set(62 + Math.cos(a) * 62, 30, 60 + Math.sin(a) * 62); camera.lookAt(62, 2, 60);
@@ -3559,19 +3732,78 @@ function frame(ms) {
   } else if (state === 'dead') {
     camera.position.y += (.35 - camera.position.y) * Math.min(1, dt * 3); camera.rotation.z += (1.1 - camera.rotation.z) * Math.min(1, dt * 3);
   }
-  gfxFrame(t, dt);
-  renderer.clear(); renderer.render(scene, camera);
-  if (state === 'playing' || state === 'paused') { renderer.clearDepth(); renderer.render(gunScene, gunCam); }
+  drawFrame(t, dt);
 }
+function drawFrame(t, dt) {
+  if (photo) { photoCam(); if (photo.t !== undefined) t = photo.t; }
+  gfxFrame(t, dt);
+  if (POST.on) { sunCore.position.copy(camera.position).addScaledVector(SUN, 520); sunCore.material.opacity = (1 - WX.dark) * (1 - WX.dark); renderer.setRenderTarget(POST.rt); }
+  renderer.clear(); renderer.render(scene, camera);
+  if ((state === 'playing' || state === 'paused') && !(photo && !photo.gun)) { renderer.clearDepth(); renderer.render(gunScene, gunCam); }
+  if (POST.on) postDraw(t);
+}
+// ---------- photo mode (debug): a free camera and a small stage, for checking the graphics from tools/shoot.js or the console ----------
+// photo = { pos:[x,y,z], look:[x,y,z], fov, gun:false, hud:false, freeze:true, t:seconds }
+let photo = null, simT = 1000;
+const staged = [];
+function photoCam() {
+  const p = photo;
+  if (p.pos) camera.position.set(p.pos[0], p.pos[1], p.pos[2]);
+  if (p.look) { camera.up.set(0, 1, 0); camera.lookAt(p.look[0], p.look[1], p.look[2]); }
+  const fov = p.fov || 60;
+  if (Math.abs(camera.fov - fov) > .01) { camera.fov = fov; camera.updateProjectionMatrix(); }
+}
+const DBG = {
+  ready: false, LITE, SHOT, THREE,
+  // start a mission without the pointer lock, full screen or sound that a real start asks for
+  play() { resetGame(); netBegin(); introT = 99; state = 'playing'; noLock = true; show('menu', false); show('end', false); show('pause', false); show('hud', true); return state; },
+  // run the game forward in fixed steps; returns how long it took in milliseconds
+  sim(sec, step) { step = step || 1 / 30; const n = Math.round(sec / step), t0 = performance.now(); for (let i = 0; i < n && state === 'playing'; i++) { simT += step; update(step, simT); } return Math.round(performance.now() - t0); },
+  // set (or with no argument clear) the photo camera
+  photo(o) { photo = o || null; $('hud').style.visibility = photo && photo.hud === false ? 'hidden' : ''; if (!photo) { camera.fov = state === 'menu' ? 60 : 74; camera.updateProjectionMatrix(); } },
+  // set the photo camera and wait until two frames have been drawn with it
+  shot(o) { DBG.photo(o); return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))); },
+  // put one unit on show: kind as in KIND (0 militia, 1 zombie, 2 alien, 3 red dragon, 4 knight, 5 blue dragon)
+  stage(kind, o) {
+    o = o || {};
+    const e = spawnEnemy(o.x, o.z, false, 9000 + staged.length, kind);
+    e.y = o.y !== undefined ? o.y : (e.fly ? 5 : 0); e.yaw = o.yaw || 0; if (o.phase !== undefined) e.walk = o.phase;
+    if (e.fly) dragonPose(e, 0); else animEnemy(e, e.x, e.z, 0);
+    staged.push(e); return e;
+  },
+  // advance one staged unit's own animation by n frames of dt seconds
+  anim(e, dt, n) { for (let i = 0; i < (n || 1); i++) { if (e.fly) dragonPose(e, dt); else animEnemy(e, e.x, e.z, dt); } },
+  unstage() { for (const e of staged) { scene.remove(e.g); const i = enemies.indexOf(e); if (i >= 0) enemies.splice(i, 1); } staged.length = 0; },
+  // average milliseconds for one whole frame (simulation, both scenes, and the graphics card finishing), plus what the last frame drew
+  bench(n) {
+    const gl = renderer.getContext(); n = n || 60; renderer.info.autoReset = false;
+    const t0 = performance.now();
+    for (let i = 0; i < n; i++) { simT += 1 / 60; renderer.info.reset(); if (state === 'playing' && !(photo && photo.freeze)) update(1 / 60, simT); drawFrame(simT, 1 / 60); gl.finish(); }
+    const ms = (performance.now() - t0) / n, r = renderer.info.render; renderer.info.autoReset = true;
+    return { ms: Math.round(ms * 100) / 100, calls: r.calls, triangles: r.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures };
+  },
+  quality(q) { setQuality(q, true); return { mode: qMode, level: aqL, q: gfxQ, pr: Math.round(renderer.getPixelRatio() * 100) / 100, shadows: sun.castShadow, post: POST.on }; },
+  POST,
+  // weapons, vehicles and effects, for stills: weapon(0..4), fire(true|false), enter(0 tank | 1 helicopter, seat), leave(), fx.explode(x, y, z)
+  weapon(i) { W[i].owned = true; if (!W[i].mag) W[i].mag = W[i].cap; cur = i; switchT = 0; reloadT = 0; return W[i].name; },
+  fire(on) { mouse.l = !!on; mouse.lPressed = !!on; },
+  enter(i, seat) { enterVehicle(VEH[i], seat || 0); return ride.v.kind; },
+  leave() { return leaveSeat(true); },
+  fx: { puff, tracer, impact, explode: (x, y, z, r) => explode(x, y, z, r || 7.5, 0, { noEnemy: true }) },
+  // feed the quality system n frames that each took raw seconds, and see where it settles
+  aq(raw, n) { for (let i = 0; i < n; i++) aqTick(raw, true); return { level: aqL, pr: Math.round(renderer.getPixelRatio() * 100) / 100, shadows: sun.castShadow, post: POST.on, q: gfxQ, hold: aqHold > 0, gap: aqGap }; },
+  build: { trooper: buildTrooper, militia: buildMilitia, doctor: buildDoctor, zombie: buildZombie, alien: buildAlien, knight: buildKnight, dragon: buildDragon }
+};
 J = { planted: false, timer: 0, destroyed: false, beep: 0 };
 camera.fov = 60; camera.updateProjectionMatrix();
-window.__ambar = { renderer, scene, camera, sun, MATS, atlasMat, VEH, keys, mouse, get ride() { return ride; }, get state() { return state; }, P, enemies, hostages, flow, SP, solid, NET, attachRoom: netAttach, step: (dt, t) => { if (state === 'playing') update(dt, t); } };
+window.__ambar = Object.assign(DBG, { WX, hooks: HOOKS, GFX, renderer, scene, gunScene, camera, sun, MATS, atlasMat, VEH, keys, mouse, P, enemies, hostages, flow, SP, solid, NET, attachRoom: netAttach, step: (dt, t) => { if (state === 'playing') update(dt, t); } });
+Object.defineProperties(DBG, { ride: { get: () => ride }, state: { get: () => state } });
 if (window.claude && typeof window.claude.use === 'function') { $('netNote').textContent = 'משחק משותף: מתחבר…'; window.claude.use('room').then(netAttach, () => netAttach(null)); } else netAttach(null);
 
 // keep the chosen difficulty across a reload of the page
 const hot = window.claude && window.claude.hot;
-if (hot && hot.snapshot) hot.snapshot(() => ({ diff: diffKey, q: gfxQ }));
-const boot = d => { setQuality(gfxQ); if (d && d.diff) setDiff(d.diff); if (d && d.q) setQuality(d.q); requestAnimationFrame(frame); };
+if (hot && hot.snapshot) hot.snapshot(() => ({ diff: diffKey, q: qMode }));
+const boot = d => { setQuality(); if (d && d.diff) setDiff(d.diff); if (d && d.q) setQuality(d.q, true); requestAnimationFrame(frame); };
 if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {});
 })();
 </script>
