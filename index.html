@@ -11,7 +11,7 @@
 <meta name="google" content="notranslate">
 <meta name="format-detection" content="telephone=no">
 <title>מבצע ענבר</title>
-<meta name="claude:search" content="מבצע ענבר הוא משחק יריות טקטי מקורי בגוף ראשון, בתלת-ממד, שרץ בדפדפן. השחקן נע בעיר חוף מדברית עם רחובות, סמטאות, בניינים, דקלים ומסוקים שחגים מעל, נלחם במיליציה, בזומבים, בחייזרים ובדרקונים בעזרת אבירים ודרקונים ידידותיים, מחלץ שלושה רופאים חטופים, משמיד משדר שיבוש ומגיע למזח החילוץ. אפשר לשחק לבד או בצוות של עד ארבעה שחקנים שפותחים את הדף באותו זמן. שליטה במקלדת ועכבר, ממשק בעברית, שמיים כחולים עם עננים וחול בהיר. First-person tactical shooter, FPS, 3D browser game.">
+<meta name="claude:search" content="מבצע ענבר הוא משחק יריות טקטי מקורי בגוף ראשון, בתלת-ממד, שרץ בדפדפן. השחקן נע בעיר חוף מדברית עם רחובות, סמטאות, בניינים, דקלים ומסוקים שחגים מעל, נלחם במיליציה, בזומבים ובחייזרים, מחלץ שלושה רופאים חטופים, משמיד משדר שיבוש ומגיע למזח החילוץ. אפשר לשחק לבד או בצוות של עד ארבעה שחקנים שפותחים את הדף באותו זמן. שליטה במקלדת ועכבר, ממשק בעברית, שמיים כחולים עם עננים וחול בהיר. First-person tactical shooter, FPS, 3D browser game.">
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;800&family=Karantina:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* Layout idea: full-bleed 3D view; HUD pinned to the four corners; briefing screen as a two-column field dossier. */
@@ -227,7 +227,7 @@ h1{font:700 clamp(72px,11vw,128px)/.82 var(--display);letter-spacing:.02em;margi
     <div>
       <p class="eyebrow">יחידת צוק · העיר זהארה</p>
       <h1>מבצע ענבר</h1>
-      <p class="brief">שלושה רופאים ממשלחת סיוע נחטפו בעיר החוף זהארה בידי מיליציית המשמר האפור. משדר שיבוש חוסם את התקשורת מעל האזור, וכל עוד הוא פועל סירת החילוץ לא יכולה להתקרב לחוף. אתה עורב, לוחם יחיד של יחידת צוק, ונחתת בקצה הדרומי של העיר, עם רובה צלפים, רובה סער ואקדח. בשטח מסתובבים גם זומבים, חייזרים ודרקונים אדומים. אבירים צונחים מהשמיים ושני דרקונים כחולים קטנים נלחמים לצידך, ורובי פלזמה של החייזרים מחכים שתרים אותם. ליד נקודת הנחיתה עומדים טנק ומסוק: אפשר לנהוג, להטיס, או לשבת בדלת המסוק כשחבר לצוות מטיס.</p>
+      <p class="brief">שלושה רופאים ממשלחת סיוע נחטפו בעיר החוף זהארה בידי מיליציית המשמר האפור. משדר שיבוש חוסם את התקשורת מעל האזור, וכל עוד הוא פועל סירת החילוץ לא יכולה להתקרב לחוף. אתה עורב, לוחם יחיד של יחידת צוק, ונחתת בקצה הדרומי של העיר, עם רובה צלפים, רובה סער ואקדח. בשטח מסתובבים גם זומבים וחייזרים, ורובי פלזמה של החייזרים מחכים שתרים אותם. ליד נקודת הנחיתה עומדים טנק ומסוק: אפשר לנהוג, להטיס, או לשבת בדלת המסוק כשחבר לצוות מטיס.</p>
       <ol class="goals">
         <li>אתר ושחרר את שלושת הרופאים.</li>
         <li>הנח מטען על משדר השיבוש והתרחק.</li>
@@ -529,44 +529,124 @@ function fbm(x, y) { let sum = 0, a = .5; for (let o = 0; o < 5; o++) { sum += a
 const TEX = {};
 
 // ---------- sky, sun and clouds ----------
-const SUN_U = (Math.atan2(SUN.z, -SUN.x) / (Math.PI * 2) + 1) % 1, SUN_EL = Math.asin(SUN.y);
-TEX.sky = canvasTex(2048, 1024, (g, w, h) => {
-  const hz = h / 2, gr = g.createLinearGradient(0, 0, 0, hz);
-  gr.addColorStop(0, '#1f4474'); gr.addColorStop(.4, '#4a7cab'); gr.addColorStop(.72, '#9dbccd'); gr.addColorStop(.9, '#e6d2ab'); gr.addColorStop(1, '#eccfa2');
-  g.fillStyle = gr; g.fillRect(0, 0, w, hz);
-  g.fillStyle = '#e9cfa6'; g.fillRect(0, hz - 1, w, hz + 1);
-  const sx = SUN_U * w, sy = h * (.5 - SUN_EL / Math.PI);
-  for (const ox of [0, -w, w]) {
-    let q = g.createRadialGradient(sx + ox, sy, 0, sx + ox, sy, 620);
-    q.addColorStop(0, 'rgba(255,236,190,.95)'); q.addColorStop(.12, 'rgba(255,220,160,.6)'); q.addColorStop(.45, 'rgba(255,196,130,.22)'); q.addColorStop(1, 'rgba(255,190,120,0)');
-    g.fillStyle = q; g.fillRect(sx + ox - 620, sy - 620, 1240, 1240);
-    g.save(); g.translate(sx + ox, hz); g.scale(3.2, .42);
-    q = g.createRadialGradient(0, 0, 0, 0, 0, 300); q.addColorStop(0, 'rgba(255,206,140,.55)'); q.addColorStop(1, 'rgba(255,206,140,0)');
-    g.fillStyle = q; g.fillRect(-300, -300, 600, 600); g.restore();
-  }
-});
-TEX.clouds = (() => {
-  const w = LITE ? 768 : 1536, h = LITE ? 192 : 384, cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-  const g = cv.getContext('2d'), im = g.createImageData(w, h), o = im.data;
-  const sAz = SUN_U * Math.PI * 2, sdx = -Math.cos(sAz), sdz = Math.sin(sAz);
-  const cover = (X, Z) => Math.max(0, fbm(X, Z) * .78 + fbm(X * .37 + 40, Z * .37 + 11) * .42 - .66) * 3.6;
-  for (let y = 0; y < h; y++) {
-    const th = Math.min(1.5, (y + .5) / h * Math.PI / 2), tn = Math.tan(th), horizon = Math.min(1, Math.max(0, (1.47 - th) / .22));
-    if (horizon <= 0) continue;
-    for (let x = 0; x < w; x++) {
-      const ph = (x + .5) / w * Math.PI * 2, cph = -Math.cos(ph), sph = Math.sin(ph), X = cph * tn * 2.4 + 3.7, Z = sph * tn * 2.4 + 1.9;
-      const d = cover(X, Z);
-      if (d <= 0) continue;
-      const d2 = cover(X + sdx * .22, Z + sdz * .22), lit = Math.max(0, Math.min(1, .62 + (d - d2) * 1.3 - d * .16));
-      const warm = Math.pow(Math.max(0, sdx * cph + sdz * sph), 3) * (.35 + .65 * Math.min(1, th / 1.1)), i = (y * w + x) * 4;
-      o[i] = Math.min(255, 118 + lit * 137 + warm * 30); o[i + 1] = Math.min(255, 124 + lit * 122 + warm * 2); o[i + 2] = Math.max(0, 150 + lit * 84 - warm * 46);
-      o[i + 3] = Math.min(255, d * 255) * horizon * .96;
+// Cloud noise that repeats without a seam. R: billows, G: small cells for ragged edges, B: a slow field for where the cloud is thick.
+const WXN = LITE ? 128 : 256, wxNz = new Uint8Array(WXN * WXN * 4);
+{
+  // smooth noise and cell noise on a lattice that repeats every `per` cells; s picks another part of the random table
+  const val = (x, y, per, s) => {
+    const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+    const x0 = xi % per, x1 = (xi + 1) % per, y0 = (yi % per + s) << 8, y1 = ((yi + 1) % per + s) << 8;
+    const a = nzTab[y0 + x0], b = nzTab[y0 + x1], c = nzTab[y1 + x0], d = nzTab[y1 + x1];
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  };
+  const cel = (x, y, per, s) => {
+    const xi = Math.floor(x), yi = Math.floor(y); let best = 4;
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+      const k = ((yi + j + per) % per + s) << 8 | (xi + i + per) % per, dx = xi + i + nzTab[k] - x, dy = yi + j + nzTab[k + 7919 & 65535] - y, d2 = dx * dx + dy * dy;
+      if (d2 < best) best = d2;
     }
+    return 1 - Math.min(1, Math.sqrt(best));
+  };
+  for (let y = 0, i = 0; y < WXN; y++) for (let x = 0; x < WXN; x++, i += 4) {
+    const u = x / WXN, v = y / WXN;
+    const pn = val(u * 6, v * 6, 6, 0) * .5 + val(u * 12, v * 12, 12, 8) * .3 + val(u * 24, v * 24, 24, 24) * .2;
+    const wn = cel(u * 6, v * 6, 6, 50) * .5 + cel(u * 12, v * 12, 12, 60) * .3 + cel(u * 24, v * 24, 24, 76) * .2;
+    const wd = cel(u * 10, v * 10, 10, 104) * .5 + cel(u * 20, v * 20, 20, 118) * .3 + cel(u * 40, v * 40, 40, 142) * .2;
+    const lo = val(u * 3, v * 3, 3, 186) * .5 + val(u * 6, v * 6, 6, 192) * .3 + val(u * 12, v * 12, 12, 200) * .2;
+    wxNz[i] = 255 * Math.max(0, Math.min(1, pn * .5 + wn * .75 - .125)); wxNz[i + 1] = 255 * wd; wxNz[i + 2] = 255 * lo; wxNz[i + 3] = 255;
   }
-  g.putImageData(im, 0, 0);
-  const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4;
-  return t;
-})();
+}
+TEX.wxNoise = new THREE.DataTexture(wxNz, WXN, WXN, THREE.RGBAFormat);
+TEX.wxNoise.wrapS = TEX.wxNoise.wrapT = THREE.RepeatWrapping; TEX.wxNoise.magFilter = THREE.LinearFilter; TEX.wxNoise.minFilter = THREE.LinearMipmapLinearFilter; TEX.wxNoise.generateMipmaps = true; TEX.wxNoise.needsUpdate = true;
+// The whole sky in one shader: colour by height, the sun and its glow, high streaks, a low layer of cloud that closes over and darkens,
+// haze that climbs from the horizon, lightning inside the cloud. Everything it shows comes from the uniforms, which the weather sets every frame.
+const skyMat = new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, fog: false, defines: LITE ? { WX_LITE: '' } : {},
+  uniforms: {
+    tN: { value: TEX.wxNoise }, uSun: { value: SUN.clone() },
+    uZen: { value: new THREE.Color() }, uMid: { value: new THREE.Color() }, uLow: { value: new THREE.Color() }, uHor: { value: new THREE.Color() },
+    uCl: { value: new THREE.Color() }, uCs: { value: new THREE.Color() }, uSunC: { value: new THREE.Color() }, uFog: { value: new THREE.Color() },
+    uA: { value: new THREE.Vector4() }, uB: { value: new THREE.Vector4() }, uO: { value: new THREE.Vector4() },
+    uL1: { value: new THREE.Vector4(0, 1, 0, 0) }, uL2: { value: new THREE.Vector4(0, 1, 0, 0) }
+  },
+  vertexShader: 'varying vec3 vD; void main() { vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform sampler2D tN; uniform vec3 uSun, uZen, uMid, uLow, uHor, uCl, uCs, uSunC, uFog;
+uniform vec4 uA;        // x cloud cover, y storm, z how high the haze climbs, w the sun's disc
+uniform vec4 uB;        // x high streaks, y the clock of the racing scud, z a flash over the whole sky, w rain
+uniform vec4 uO;        // drift of the low cloud (xy) and of the high streaks (zw)
+uniform vec4 uL1, uL2;  // lightning inside the cloud: where (xyz) and how strong (w)
+varying vec3 vD;
+void main() {
+  vec3 d = normalize(vD);
+  float y = max(d.y, 0.0), mr = dot(d, uSun), mu = max(mr, 0.0);
+  vec3 col = mix(uHor, uLow, smoothstep(0.0, 0.17, y));
+  col = mix(col, uMid, smoothstep(0.12, 0.5, y));
+  col = mix(col, uZen, smoothstep(0.4, 1.0, y));
+  col += uSunC * (pow(mu, 5.0) * 0.16 + pow(mu, 28.0) * 0.34);
+  vec2 cp = d.xz / (y + 0.13), sx = normalize(uSun.xz);
+  // high, thin streaks
+  vec2 q2 = vec2(dot(cp, vec2(0.83, 0.56)), dot(cp, vec2(-0.56, 0.83))) * vec2(0.03, 0.1) + uO.zw;
+  float ci = texture2D(tN, q2).b * 0.62 + texture2D(tN, q2 * 3.1).r * 0.42;
+  col = mix(col, uCl * 0.92 + uSunC * pow(mu, 10.0) * 0.3, smoothstep(0.5, 0.78, ci) * uB.x * smoothstep(0.0, 0.2, y) * 0.55);
+  // the sun's disc, behind the low cloud
+  col += uSunC * uA.w * (smoothstep(0.99986, 0.99996, mr) * 24.0 + pow(mu, 700.0) * 2.4 + pow(mu, 120.0) * 0.5);
+  // the low cloud: billows that spread until they close over; in a storm the big masses take over from the small billows
+  vec2 q = cp * 0.26 + uO.xy;
+  float st = uA.y, big = texture2D(tN, q * 0.27 + vec2(0.31, 0.17)).b, sh = texture2D(tN, q).r;
+  float n = sh * (0.78 - 0.24 * st) + big * (0.5 + 0.3 * st) - texture2D(tN, q * 3.3 + vec2(0.52, 0.23)).g * 0.2;
+  #ifndef WX_LITE
+  n -= texture2D(tN, q * 9.7 + vec2(0.13, 0.71)).g * 0.07;
+  #endif
+  float th = mix(0.7, 0.2, uA.x), a = smoothstep(th, th + 0.13 + 0.1 * uA.x, n), thick = smoothstep(th + 0.03, th + 0.4 + 0.22 * st, n);
+  float lit = clamp(0.56 + (sh - texture2D(tN, q + sx * 0.022).r) * 3.6 * (1.0 - 0.5 * st), 0.0, 1.0);
+  vec3 cc = mix(uCs, uCl, lit * (1.0 - thick * 0.55));
+  cc += uSunC * (pow(mu, 9.0) * 0.5 + pow(mu, 60.0) * 1.1) * (1.0 - thick) * (0.3 + 0.7 * uA.w);
+  // ragged scud racing under the deck
+  vec2 qs = cp * 0.41 + uO.xy * 4.0 + vec2(uB.y, uB.y * 0.6);
+  float sc = texture2D(tN, qs).r * 0.7 + texture2D(tN, qs * 2.9 + 0.37).r * 0.36;
+  cc = mix(cc, uCs * 0.66, smoothstep(0.5, 0.76, sc) * st * 0.7);
+  float fl = uL1.w * pow(max(dot(d, uL1.xyz), 0.0), 6.0) + uL2.w * pow(max(dot(d, uL2.xyz), 0.0), 3.0);
+  cc += vec3(0.72, 0.8, 1.0) * (fl * (0.25 + 1.5 * n) + uB.z);
+  col = mix(col, cc, a);
+  // towards the horizon the sky melts into the fog; where it rains the veil hangs lower here and higher there
+  float hz = 1.0 - smoothstep(0.0, uA.z * (1.0 + uB.w * (texture2D(tN, normalize(d.xz + 0.0001) * 0.33 + uO.xy * 0.4).b * 2.6 - 1.3)), d.y);
+  col = mix(col, uFog, hz);
+  gl_FragColor = vec4(col, 1.0);
+  #include <tonemapping_fragment>
+  #include <encodings_fragment>
+}`
+});
+// The five kinds of weather, one column each: clear, sea mist, overcast, rain, thunderstorm.
+// Colours are light in the scene (before exposure); the timeline blends from one column to the next.
+const WXK = ['clear', 'mist', 'overcast', 'rain', 'storm'];
+const WXDEF = {
+  cover: [.3, .24, .94, 1, 1],                                   // how much of the sky the low cloud takes
+  dark: [0, .12, .85, .93, 1],                                   // WX.dark: how far the sun is shut out
+  rain: [0, 0, 0, .6, 1], fog: [0, 1, .14, .34, .5], storm: [0, 0, 0, 0, 1],
+  wind: [1.6, .8, 3.2, 5.5, 10.5],                               // metres a second
+  near: [70, 5, 55, 24, 13], far: [440, 138, 400, 260, 195],     // where the fog starts and where it is complete
+  haze: [.09, .56, .12, .2, .26], cirrus: [.5, .3, 0, 0, 0], disc: [1, .5, .04, 0, 0],
+  sunI: [1.9, 1, .12, 0, 0], hemiI: [.15, .32, .42, .38, .3], expo: [.68, .7, .8, .8, .76],
+  envI: [1, 1.12, 1.3, 1.02, .54], envD: [0, .45, .9, .95, 1], // the light of the surroundings: how strong, how grey
+  sea: [0, .1, .45, .65, .9],
+  zen: ['#1f4474', '#4f7ba6', '#8e989f', '#717b84', '#2b323b'], mid: ['#4a7cab', '#86a9c2', '#a3acb2', '#858e96', '#363e48'],
+  low: ['#9dbccd', '#c4cdd0', '#b9c0c4', '#99a1a7', '#4a535c'], hor: ['#e6d2ab', '#e7dcc6', '#c6cacb', '#a7adb0', '#626b70'],
+  cl: ['#fff4e2', '#f3ede2', '#dfe3e6', '#b3bac0', '#6c7680'], cs: ['#8b97ad', '#b0b5bb', '#848c94', '#596069', '#1d2229'],
+  fogC: ['#e9cfa6', '#ece4d4', '#c4c8c8', '#a2a9ad', '#56606a'], sunC: ['#ffe9c4', '#b8ab94', '#3a3a38', '#000000', '#000000'],
+  sunL: ['#ffe2b4', '#ffecd2', '#f4f0e8', '#e8eef4', '#dfe8f2'],
+  hemiS: ['#cfe0f5', '#ebe8e0', '#dfe6ec', '#c5d0da', '#8fa0b3'], hemiG: ['#c19f73', '#c9b79a', '#9c958a', '#7d7a74', '#4b4c4e'],
+  envT: ['#ffffff', '#fffaf0', '#f4f7ff', '#eef3ff', '#dfe9ff']
+};
+const WXROW = WXK.map((_, i) => { const o = {}; for (const k in WXDEF) { const v = WXDEF[k][i]; o[k] = typeof v === 'string' ? (k === 'envT' ? new THREE.Color(v) : lin(v)) : v; } return o; });
+// the weather right now, blended from two columns
+const WN = {}; for (const k in WXDEF) WN[k] = WXROW[0][k].isColor ? WXROW[0][k].clone() : WXROW[0][k];
+// hand a weather (a column, or the blend) to the sky; T is the weather clock, which carries the clouds along
+function wxSky(n, T) {
+  const u = skyMat.uniforms;
+  u.uZen.value.copy(n.zen); u.uMid.value.copy(n.mid); u.uLow.value.copy(n.low); u.uHor.value.copy(n.hor); u.uCl.value.copy(n.cl); u.uCs.value.copy(n.cs); u.uSunC.value.copy(n.sunC); u.uFog.value.copy(n.fogC);
+  u.uA.value.set(n.cover, n.storm, n.haze, n.disc); u.uB.value.x = n.cirrus;
+  u.uO.value.set(.37 + T * .0011, .12 + T * .0004, .2 + T * .00021, .6 - T * .00008);
+}
 TEX.sunGlow = canvasTex(256, 256, g => {
   let q = g.createRadialGradient(128, 128, 0, 128, 128, 128);
   q.addColorStop(0, 'rgba(255,255,244,1)'); q.addColorStop(.07, 'rgba(255,250,224,1)'); q.addColorStop(.12, 'rgba(255,226,160,.55)'); q.addColorStop(.4, 'rgba(255,196,120,.14)'); q.addColorStop(1, 'rgba(255,180,100,0)');
@@ -882,13 +962,21 @@ TEX.decal = canvasTex(48, 48, g => {
   g.fillStyle = q; g.fillRect(0, 0, 48, 48);
   g.strokeStyle = 'rgba(20,16,12,.55)'; g.lineWidth = 1; for (let i = 0; i < 7; i++) { const a = i * .9 + .3; g.beginPath(); g.moveTo(24 + Math.cos(a) * 5, 24 + Math.sin(a) * 5); g.lineTo(24 + Math.cos(a + .2) * (11 + (i % 3) * 4), 24 + Math.sin(a + .2) * (11 + (i % 3) * 4)); g.stroke(); }
 });
-// the sky, clouds included, as the light that surrounds everything: reflections and soft fill come from it
+// The sky as the light that surrounds everything: reflections and soft fill come from it. It is drawn once, from the clear sky;
+// wxEnv (red, green, blue, how grey) then dims and greys it with the weather, for every lit material at once.
+const wxEnv = new Float32Array([1, 1, 1, 0]);
 {
-  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 512; const g = cv.getContext('2d');
-  g.translate(1024, 0); g.scale(-1, 1); g.drawImage(TEX.sky.image, 0, 0, 1024, 512); g.drawImage(TEX.clouds.image, 0, 0, 1024, 256);
-  const et = new THREE.CanvasTexture(cv); et.mapping = THREE.EquirectangularReflectionMapping; et.encoding = THREE.sRGBEncoding;
-  const pm = new THREE.PMREMGenerator(renderer), rt = pm.fromEquirectangular(et);
-  scene.environment = rt.texture; gunScene.environment = rt.texture; pm.dispose(); et.dispose();
+  const A = 'vec3 getLightProbeIndirectIrradiance(', B = 'return PI * envMapColor.rgb * envMapIntensity;', C = 'return envMapColor.rgb * envMapIntensity;', ck = THREE.ShaderChunk.envmap_physical_pars_fragment;
+  if (ck.includes(A) && ck.includes(B) && ck.includes(C)) {
+    THREE.ShaderChunk.envmap_physical_pars_fragment = ck.replace(A, 'uniform vec4 wxEnv;\n\tvec3 wxEnvMix( vec3 c ) { return mix( c, vec3( dot( c, vec3( 0.2126, 0.7152, 0.0722 ) ) ), wxEnv.a ) * wxEnv.rgb; }\n\t' + A).replace(B, 'return PI * wxEnvMix( envMapColor.rgb ) * envMapIntensity;').replace(C, 'return wxEnvMix( envMapColor.rgb ) * envMapIntensity;');
+    THREE.ShaderLib.standard.uniforms.wxEnv = THREE.ShaderLib.physical.uniforms.wxEnv = { value: wxEnv };
+  }
+  const pm = new THREE.PMREMGenerator(renderer), es = new THREE.Scene(), ball = new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), skyMat), ac = renderer.autoClear;
+  es.add(ball); wxSky(WXROW[0], 0); skyMat.uniforms.uA.value.w = 0;      // the sun's own highlight comes from the sun light, not from here
+  renderer.autoClear = true;
+  const rt = pm.fromScene(es, 0, 1, 100);
+  renderer.autoClear = ac;
+  scene.environment = rt.texture; gunScene.environment = rt.texture; pm.dispose(); ball.geometry.dispose();
 }
 
 // ============================================================
@@ -1220,16 +1308,334 @@ for (const key in builders) {
 }
 
 // ground, sea, sky
-const skyDome = new THREE.Mesh(new THREE.SphereGeometry(600, 32, 16), new THREE.MeshBasicMaterial({ map: TEX.sky, side: THREE.BackSide, fog: false, depthWrite: false }));
-const cloudDome = new THREE.Mesh(new THREE.SphereGeometry(560, 40, 10, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ map: TEX.clouds, side: THREE.BackSide, fog: false, depthWrite: false, transparent: true }));
-cloudDome.renderOrder = -2;
-const sunDisc = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.sunGlow, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, transparent: true }));
-sunDisc.scale.setScalar(230); sunDisc.renderOrder = -1;
-scene.add(skyDome, cloudDome, sunDisc);
+const skyDome = new THREE.Mesh(new THREE.SphereGeometry(600, 32, 16), skyMat);
+skyDome.renderOrder = 1;                             // after everything solid, so only the open sky gets shaded
+// the clouds and the sun's disc are painted by the sky shader; these two only keep their place for gfxFrame
+const cloudDome = new THREE.Object3D(), sunDisc = new THREE.Object3D();
+scene.add(skyDome);
 
 // ---------- weather ----------
 // Runs every frame, also on the menu and in photo mode: sky, fog, light, rain, lightning.
-function wxFrame(t, dt) {}
+// One clock drives all of it. In co-op the host's clock travels in the world snapshot and the timeline is drawn from the mission's number,
+// so every player works out the same sky, the same gusts and the same lightning from two numbers.
+let wxT = 20, wxSeed = 0, wxMis = 0, wxHold = -1, wxHoldWet = 0, wxWet = 0, wxJump = true, wxLastM = 0, wxPrevT = 0, wxSeg = 0, wxGust = 0;
+const wxTL = [];                                     // the timeline: (from, to, kind) for every spell of settled weather; between two spells one turns into the next
+const wxE = (a, b, t) => { t = Math.max(0, Math.min(1, (t - a) / (b - a))); return t * t * (3 - 2 * t); };
+function wxPlan(seed) {
+  const r = rng(seed); let t = 0, last = -1;
+  const hold = (kind, len) => { wxTL.push(t, t + len, kind); t += len; };
+  wxTL.length = 0; wxSeed = seed | 0; wxSeg = 0;
+  hold(0, 48 + r() * 24);                            // a mission starts clear; the first change is on its way within the first minute or so
+  for (let ep = 0; t < 3600; ep++) {
+    // 0: a spell of sea mist, 1: a shower, 2: a front with a thunderstorm at its heart (always the second act, rare afterwards)
+    const kind = ep === 0 ? (r() < .5 ? 0 : 1) : ep === 1 ? 2 : r() < .3 && last !== 2 ? 2 : r() < .5 ? 0 : 1;
+    if (kind === 0) { t += 34; hold(1, 45 + r() * 25); t += 36; }
+    else if (kind === 1) { t += 30; hold(2, 10 + r() * 8); t += 22; hold(3, 34 + r() * 18); t += 22; hold(2, 8 + r() * 6); t += 32; }
+    else { t += 30; hold(2, 10 + r() * 6); t += 22; hold(3, 16 + r() * 10); t += 20; hold(4, 54 + r() * 10); t += 24; hold(3, 14 + r() * 10); t += 24; hold(2, 6 + r() * 6); t += 36; }
+    last = kind;
+    hold(0, 95 + r() * 60);
+  }
+}
+wxPlan(20261);
+// how far value k has moved from column a to column b when a change of weather is u (0..1) along: cloud comes first, rain late, and it stops early
+function wxW(k, a, b, u) {
+  return k === 'rain' ? (b > a ? wxE(.3, 1, u) : wxE(0, .6, u)) : k === 'storm' ? (b > a ? wxE(.45, 1, u) : wxE(0, .5, u)) : k === 'cover' ? (b > a ? wxE(0, .75, u) : wxE(.25, 1, u)) : k === 'wind' ? (b > a ? wxE(0, .6, u) : wxE(.3, 1, u)) : wxE(0, 1, u);
+}
+function wxBlend(A, B, u) {
+  for (const k in WXDEF) { const a = A[k], b = B[k]; if (a.isColor) WN[k].copy(a).lerp(b, wxE(0, 1, u)); else WN[k] = a + (b - a) * wxW(k, a, b, u); }
+}
+// which spell of the timeline T falls in (or follows)
+function wxFind(T) {
+  const L = wxTL, n = L.length / 3; let i = wxSeg;
+  if (i >= n || L[i * 3] > T) i = 0;
+  while (i + 1 < n && L[i * 3 + 3] <= T) i++;
+  return wxSeg = i;
+}
+function wxAt(T) {
+  const L = wxTL; T %= L[L.length - 2];
+  const i = wxFind(T) * 3, A = WXROW[L[i + 2]];
+  if (T <= L[i + 1] || i + 3 >= L.length) wxBlend(A, A, 0); else wxBlend(A, WXROW[L[i + 5]], (T - L[i + 1]) / (L[i + 3] - L[i + 1]));
+}
+// one value of the timeline at any time, without disturbing the weather of this frame
+function wxOne(T, k) {
+  const L = wxTL; T %= L[L.length - 2];
+  const s = wxSeg, i = wxFind(T) * 3, a = WXROW[L[i + 2]][k]; wxSeg = s;
+  if (T <= L[i + 1] || i + 3 >= L.length) return a;
+  const b = WXROW[L[i + 5]][k];
+  return a + (b - a) * wxW(k, a, b, (T - L[i + 1]) / (L[i + 3] - L[i + 1]));
+}
+// surfaces get wet while it rains and dry slowly afterwards, faster once the sun is back
+function wxWetStep(dt) { wxWet = Math.max(0, Math.min(1, wxWet + (WN.rain > .03 ? .012 + WN.rain * .05 : -.0045 - .007 * (1 - WN.dark)) * dt)); }
+// after a jump of the clock: work out how wet the world is by now from the minutes before
+function wxSettle() {
+  wxWet = 0;
+  for (let tt = Math.max(0, wxT - 420); tt < wxT; tt += .5) { wxAt(tt); wxWetStep(.5); }
+  wxAt(wxT); wxPrevT = wxT; wxJump = false;
+}
+function wxClock() { return Math.round(wxT * 10); }
+// guest: follow the host's clock (tenths of a second)
+function wxSync(q) {
+  if (!Number.isFinite(q)) return;
+  const d = q / 10 - wxT;
+  if (Math.abs(d) > 1.5) { wxT = q / 10; wxJump = true; } else wxT += d * .2;
+}
+function wxReset() { wxT = 0; wxLastM = 0; wxJump = true; wxBolt.t = wxSheet.t = -99; wxBolt.hold = false; for (let i = 0; i < 4; i++) wxThT[i] = Infinity; }
+// repeatable noise along the clock: the gusts
+function wxNz1(x) { const i = Math.floor(x), f = x - i, a = hash(i + wxSeed | 0) / 4294967296, b = hash(i + 1 + wxSeed | 0) / 4294967296; return a + (b - a) * f * f * (3 - 2 * f); }
+// the film curve the renderer uses, for one colour: on the direct path fog is mixed in after that curve, so its colour has to go through it here
+function wxFilm(c, ex) {
+  const k = ex / .6, r = c.r * k, g = c.g * k, b = c.b * k, f = v => (v * (v + .0245786) - .000090537) / (v * (.983729 * v + .432951) + .238081);
+  const x = f(.59719 * r + .35458 * g + .04823 * b), y = f(.076 * r + .90834 * g + .01566 * b), z = f(.0284 * r + .13383 * g + .83777 * b);
+  c.setRGB(Math.max(0, Math.min(1, 1.60475 * x - .53108 * y - .07367 * z)), Math.max(0, Math.min(1, -.10208 * x + 1.10813 * y - .00605 * z)), Math.max(0, Math.min(1, -.00327 * x - .07276 * y + 1.07602 * z)));
+  return c.convertLinearToSRGB();
+}
+
+// rain: thin streaks that the vertex shader drops, tilts with the wind and wraps into a box around the eye; a near crowd and a far one
+const WX_RAIN = LITE ? 2600 : 9000, rainMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, fog: false,
+  uniforms: { uCam: { value: new THREE.Vector3() }, uShift: { value: new THREE.Vector3() }, uBox: { value: new THREE.Vector4(12, 36, 0, 24) }, uWind: { value: new THREE.Vector3(0, 0, 9) }, uPix: { value: new THREE.Vector2(.002, .05) }, uCol: { value: new THREE.Vector4(1, 1, 1, 1) } },
+  vertexShader: `attribute float aR;
+uniform vec3 uCam, uShift, uWind;   // the eye; how far the rain has come (sideways xz, down y); wind x, wind z, falling speed
+uniform vec4 uBox;                  // half width of the near box, of the far box, the bottom, the height
+uniform vec2 uPix;                  // the size of a pixel at one metre, the length of a streak in seconds
+varying vec3 vA;
+void main() {
+  float fa = step(0.72, aR), hw = mix(uBox.x, uBox.y, fa), sp = 0.75 + 0.25 * floor(fract(aR * 7.31) * 4.0);
+  vec3 p = position;
+  p.xz = mod(p.xz * 2.0 * hw + uShift.xz - uCam.xz + hw, 2.0 * hw) - hw + uCam.xz;
+  p.y = mod(p.y * uBox.w - uShift.y * sp, uBox.w) + uBox.z;
+  vec3 vel = vec3(uWind.x, -uWind.z * sp, uWind.y), dir = normalize(vel), toCam = uCam - p;
+  float dist = length(toCam), w0 = 0.004 + 0.004 * fa, w = max(w0, dist * uPix.x * 0.62);
+  vec3 wp = p + dir * (uv.y - 0.5) * length(vel) * uPix.y * (0.7 + 0.6 * fract(aR * 13.7)) + normalize(cross(dir, toCam)) * uv.x * w;
+  float edge = max(abs(p.x - uCam.x), abs(p.z - uCam.z));
+  vA = vec3(uv.x, uv.y, smoothstep(0.5, 2.0, dist) * (1.0 - smoothstep(hw * 0.7, hw, edge)) * min(1.0, w0 / w * 2.4 + 0.2));
+  gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
+}`,
+  fragmentShader: `uniform vec4 uCol; varying vec3 vA;
+void main() {
+  gl_FragColor = vec4(uCol.rgb, vA.z * uCol.a * (1.0 - abs(vA.x)) * smoothstep(0.0, 0.3, vA.y) * (1.0 - smoothstep(0.55, 1.0, vA.y)));
+  #include <tonemapping_fragment>
+  #include <encodings_fragment>
+}`
+});
+// splashes where the drops land near the eye, on the street and on the roofs: a little crown that jumps up and a ring that spreads
+const WX_SPL = LITE ? 160 : 440, splMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, fog: false,
+  uniforms: { uCam: { value: new THREE.Vector3() }, uS: { value: new THREE.Vector4(0, 13, 1, 0) }, tH: { value: null }, uCol: { value: new THREE.Vector4(1, 1, 1, 1) } },
+  vertexShader: `attribute vec2 aR;
+uniform vec3 uCam; uniform vec4 uS; uniform sampler2D tH;   // uS: the clock, half the width of the patch
+varying vec4 vA;
+void main() {
+  float ph = uS.x / (0.22 + 0.12 * aR.x) + aR.x * 17.0, k = fract(ph), kind = aR.y;
+  vec2 h = fract(position.xz + floor(ph) * vec2(0.618034, 0.754878));          // somewhere new every time
+  vec2 xz = mod(h * 2.0 * uS.y - uCam.xz + uS.y, 2.0 * uS.y) - uS.y + uCam.xz;
+  float hc = texture2D(tH, xz * vec2(${(1 / (COLS * CELL)).toFixed(6)}, ${(1 / (ROWS * CELL)).toFixed(6)})).r * 255.0;
+  float gy = hc > 253.5 ? -0.52 : hc * 0.1;
+  vec3 p = vec3(xz.x, gy + 0.025, xz.y), toCam = uCam - p;
+  float dist = length(toCam), s = (0.05 + 0.06 * aR.x) * (0.45 + k);
+  if (kind < 0.5) p += normalize(vec3(toCam.z, 0.0, -toCam.x)) * uv.x * s + vec3(0.0, (uv.y * 0.5 + 0.5) * s * (1.7 - k), 0.0);
+  else p.xz += uv * s * 1.9;
+  float on = step(hc, 254.5) * step(0.0, xz.x) * step(0.0, xz.y) * (1.0 - smoothstep(uS.y * 0.6, uS.y, length(xz - uCam.xz)));
+  vA = vec4(uv, kind, (1.0 - k) * on * smoothstep(0.4, 1.5, dist));
+  gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
+}`,
+  fragmentShader: `uniform vec4 uCol; varying vec4 vA;
+void main() {
+  float r = length(vA.xy), a;
+  if (vA.z < 0.5) { float y = vA.y * 0.5 + 0.5; a = (1.0 - smoothstep(0.25, 1.0, abs(vA.x) * (1.6 - y))) * smoothstep(0.0, 0.2, y) * (1.0 - y * y); }
+  else a = smoothstep(0.5, 0.8, r) * (1.0 - smoothstep(0.82, 1.0, r)) * 0.7;
+  gl_FragColor = vec4(uCol.rgb, a * vA.w * uCol.a);
+  #include <tonemapping_fragment>
+  #include <encodings_fragment>
+}`
+});
+// lightning: one bolt at a time, a jagged ribbon with a branch or two that always turns its flat side to the eye
+const WX_BN = 150, boltP = new Float32Array(WX_BN * 6), boltD = new Float32Array(WX_BN * 6), boltK = new Float32Array(WX_BN * 6), boltI = new Uint16Array(WX_BN * 6), boltM = new Float32Array(48 * 3);
+const boltMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending,
+  uniforms: { uCam: { value: new THREE.Vector3() }, uP: { value: new THREE.Vector4(.002, 400, 0, 0) } },
+  vertexShader: `attribute vec3 aDir, aK;      // along the bolt; side, width, brightness
+uniform vec3 uCam; uniform vec4 uP;              // uP: the size of a pixel at one metre, the top of the bolt, its strength
+varying vec3 vA;
+void main() {
+  vec3 toCam = uCam - position;
+  vA = vec3(aK.x, aK.z * (1.0 - smoothstep(uP.y - 110.0, uP.y, position.y)) * uP.z, 0.0);
+  gl_Position = projectionMatrix * viewMatrix * vec4(position + normalize(cross(aDir, toCam)) * aK.x * aK.y * (2.4 + length(toCam) * uP.x * 5.0), 1.0);
+}`,
+  fragmentShader: `varying vec3 vA;
+void main() {
+  float x = abs(vA.x), core = 1.0 - smoothstep(0.03, 0.13, x), glow = (exp(-x * 5.5) * 0.3 + exp(-x * 2.2) * 0.07) * (1.0 - x);
+  gl_FragColor = vec4((vec3(1.0, 0.97, 0.92) * core * 12.0 + vec3(0.5, 0.62, 1.0) * glow * 3.0) * vA.y, 1.0);
+  #include <tonemapping_fragment>
+  #include <encodings_fragment>
+}`
+});
+const rainFx = new THREE.Mesh(new THREE.BufferGeometry(), rainMat), splFx = new THREE.Mesh(new THREE.BufferGeometry(), splMat), boltFx = new THREE.Mesh(new THREE.BufferGeometry(), boltMat);
+{
+  // every streak and every splash is four corners that share one random home
+  const quads = (n, twin, seed) => {
+    const r = rng(seed), pos = new Float32Array(n * 12), uv = new Float32Array(n * 8), ar = new Float32Array(n * (twin ? 8 : 4)), idx = new Uint16Array(n * 6);
+    let x = 0, y = 0, z = 0, k = 0;
+    for (let i = 0; i < n; i++) {
+      if (!twin || !(i & 1)) { x = r(); y = r(); z = r(); k = r(); }
+      for (let c = 0; c < 4; c++) {
+        const v = i * 4 + c; pos[v * 3] = x; pos[v * 3 + 1] = y; pos[v * 3 + 2] = z; uv[v * 2] = c & 1 ? 1 : -1; uv[v * 2 + 1] = twin ? (c & 2 ? 1 : -1) : c >> 1;
+        if (twin) { ar[v * 2] = k; ar[v * 2 + 1] = i & 1; } else ar[v] = k;
+      }
+      idx.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 2, i * 4 + 1, i * 4 + 3], i * 6);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('aR', new THREE.BufferAttribute(ar, twin ? 2 : 1)); g.setIndex(new THREE.BufferAttribute(idx, 1));
+    return g;
+  };
+  rainFx.geometry = quads(WX_RAIN, false, 771); splFx.geometry = quads(WX_SPL * 2, true, 772);
+  const bg = boltFx.geometry;
+  bg.setAttribute('position', new THREE.BufferAttribute(boltP, 3)); bg.setAttribute('aDir', new THREE.BufferAttribute(boltD, 3)); bg.setAttribute('aK', new THREE.BufferAttribute(boltK, 3)); bg.setIndex(new THREE.BufferAttribute(boltI, 1));
+  // what the drops land on: the height of every map cell in tenths of a metre; 254 is the sea, 255 nothing a splash could sit on
+  const hm = new Uint8Array(COLS * ROWS * 4);
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const ch = grid[r][c]; hm[(r * COLS + c) * 4] = ch === '.' ? 0 : ch === '=' ? 1 : ch === '#' ? Math.round(Hh[r][c] * 10) : ch === '~' ? 254 : 255; }
+  const ht = new THREE.DataTexture(hm, COLS, ROWS, THREE.RGBAFormat); ht.needsUpdate = true; splMat.uniforms.tH.value = ht;
+  for (const m of [rainFx, splFx, boltFx]) { m.frustumCulled = false; m.visible = false; m.renderOrder = 4; scene.add(m); }
+}
+// a jagged path for the bolt from the cloud to (x, z), and a few forks off it; the same seed draws the same bolt for every player
+function wxBoltShape(x, z, seed) {
+  const r = rng(seed), gy = heightAt(x, z), y0 = gy > 90 ? 0 : gy, top = 320 + r() * 110, la = r() * 6.283, lr = 40 + r() * 90, N = 44;
+  let np = 0, ni = 0;
+  const path = (ax, ay, az, bx, by, bz, n, w0, w1, jit, keep) => {
+    const first = np; let ox = 0, oz = 0;
+    for (let i = 0; i <= n && np < WX_BN; i++, np++) {
+      const k = i / n, env = Math.min(1, k * 5, (1 - k) * 3.5), j = np * 6;
+      ox = ox * .93 + (r() - .5) * jit * (r() < .16 ? 4 : 1); oz = oz * .93 + (r() - .5) * jit * (r() < .16 ? 4 : 1);
+      const px = ax + (bx - ax) * k + ox * env, py = ay + (by - ay) * k, pz = az + (bz - az) * k + oz * env, w = w0 + (w1 - w0) * k;
+      boltP[j] = boltP[j + 3] = px; boltP[j + 1] = boltP[j + 4] = py; boltP[j + 2] = boltP[j + 5] = pz;
+      boltK[j] = -1; boltK[j + 3] = 1; boltK[j + 1] = boltK[j + 4] = w; boltK[j + 2] = boltK[j + 5] = w;
+      if (keep) { boltM[i * 3] = px; boltM[i * 3 + 1] = py; boltM[i * 3 + 2] = pz; }
+      if (i) { const a = (np - 1) * 2; boltI[ni++] = a; boltI[ni++] = a + 1; boltI[ni++] = a + 2; boltI[ni++] = a + 2; boltI[ni++] = a + 1; boltI[ni++] = a + 3; }
+    }
+    for (let i = first; i < np; i++) {
+      const a = Math.max(first, i - 1) * 6, b = Math.min(np - 1, i + 1) * 6, j = i * 6, dx = boltP[b] - boltP[a], dy = boltP[b + 1] - boltP[a + 1], dz = boltP[b + 2] - boltP[a + 2], l = Math.hypot(dx, dy, dz) || 1;
+      boltD[j] = boltD[j + 3] = dx / l; boltD[j + 1] = boltD[j + 4] = dy / l; boltD[j + 2] = boltD[j + 5] = dz / l;
+    }
+  };
+  path(x + Math.cos(la) * lr, top, z + Math.sin(la) * lr, x, y0, z, N, 1, .85, top / N * 1.1, true);
+  for (let b = 2 + (r() * 3 | 0); b > 0; b--) {
+    const i = 5 + (r() * N * .62 | 0), a = r() * 6.283, len = top * (.12 + r() * .2), sx = boltM[i * 3], sy = boltM[i * 3 + 1], sz = boltM[i * 3 + 2];
+    path(sx, sy, sz, sx + Math.cos(a) * len * .8, Math.max(y0 + 8, sy - len), sz + Math.sin(a) * len * .8, 10 + (r() * 8 | 0), .5, .14, len / 14 * .9, false);
+  }
+  const g = boltFx.geometry; g.attributes.position.needsUpdate = g.attributes.aDir.needsUpdate = g.attributes.aK.needsUpdate = g.index.needsUpdate = true; g.setDrawRange(0, ni);
+  return top;
+}
+// the bolt on show, the far flicker inside the clouds, and the thunder that is still on its way
+const wxBolt = { t: -99, x: 0, z: 0, top: 400, pow: 1, a: .1, b: .25, hold: false }, wxSheet = { t: -99, x: 0, y: 1, z: 0, a: .2 }, wxThT = [Infinity, Infinity, Infinity, Infinity], wxThD = [0, 0, 0, 0], wxThP = [0, 0, 0, 0];
+const wxFogC = new THREE.Color(), wxSeaC = lin(0x182329), wxFlC = new THREE.Color(.72, .8, 1), wxV = new THREE.Vector3();
+function wxThunder(at, dist, pow) { let i = 0; for (let k = 1; k < 4; k++) if (wxThT[k] > wxThT[i]) i = k; wxThT[i] = at; wxThD[i] = dist; wxThP[i] = pow; }
+// a bolt strikes at (x, z) at clock time T
+function wxStrike(T, x, z, seed, pow) {
+  const b = wxBolt, h = hash(seed);
+  b.t = T; b.x = x; b.z = z; b.pow = pow; b.a = .06 + (h & 255) / 255 * .07; b.b = b.a + .08 + (h >>> 8 & 255) / 255 * .12; b.top = wxBoltShape(x, z, seed);
+  const d = Math.hypot(x - camera.position.x, z - camera.position.z);
+  wxThunder(T + Math.min(3, d / 343), d, pow);
+}
+// the light of a strike, tau seconds after it began: the first stroke, then one or two more along the same path
+function wxStroke(tau, a, b) {
+  if (tau < 0 || tau > 1) return 0;
+  if (REDUCED) return .3 * Math.max(0, 1 - tau / .7) * Math.min(1, tau / .15);
+  return Math.min(1, Math.exp(-tau / .05) + (tau > a ? .75 * Math.exp(-(tau - a) / .06) : 0) + (tau > b ? .55 * Math.exp(-(tau - b) / .09) : 0));
+}
+// photo mode: jump to a kind of weather and hold it ('clear' | 'mist' | 'overcast' | 'rain' | 'storm', null gives the timeline back); wet overrides how wet the world is
+HOOKS.weather = function (name, wet) { wxHold = WXK.indexOf(name); wxHoldWet = wet === undefined ? (wxHold >= 3 ? 1 : 0) : wet; wxJump = true; return wxHold; };
+// photo mode: jump the timeline to a time in seconds; tells what the weather is there
+HOOKS.wxTime = function (sec) {
+  wxHold = -1; wxT = sec; wxSettle();
+  const L = wxTL, i = wxSeg * 3;
+  return { t: Math.round(wxT), kind: WXK[L[i + 2]] + (wxT % L[L.length - 2] > L[i + 1] && i + 3 < L.length ? '>' + WXK[L[i + 5]] : ''), rain: +WN.rain.toFixed(2), wet: +wxWet.toFixed(2), fog: +WN.fog.toFixed(2), dark: +WN.dark.toFixed(2), storm: +WN.storm.toFixed(2), wind: +WN.wind.toFixed(1) };
+};
+// photo mode: draw another timeline; tells its spells as kind@start-end
+HOOKS.wxSeed = function (seed) { wxPlan(seed); wxJump = true; const o = []; for (let i = 0; i < wxTL.length && wxTL[i] < 900; i += 3) o.push(WXK[wxTL[i + 2]] + '@' + Math.round(wxTL[i]) + '-' + Math.round(wxTL[i + 1])); return o.join(' '); };
+// photo mode: a bolt in view of the camera, dist metres away and side metres off the middle; { hold: true } keeps it lit, bolt(false) lets go of it
+HOOKS.bolt = function (o) {
+  if (o === false) { wxBolt.hold = false; wxBolt.t = -99; return 0; }
+  o = o || {};
+  camera.getWorldDirection(wxV); const l = Math.hypot(wxV.x, wxV.z) || 1, d = o.dist || 170, s = o.side || 0;
+  wxStrike(wxT, camera.position.x + (wxV.x * d - wxV.z * s) / l, camera.position.z + (wxV.z * d + wxV.x * s) / l, o.seed || 7, 1); wxBolt.hold = !!o.hold;
+  return { x: Math.round(wxBolt.x), z: Math.round(wxBolt.z) };
+};
+function wxFrame(t, dt) {
+  const n = WN, cam = camera.position, live = state === 'playing' || state === 'paused';
+  // the clock: the mission's own time while playing (so it stops with the game), plain time on the menu
+  if (NET.mission && NET.mission !== wxMis) { wxMis = NET.mission; wxPlan(hash(wxMis)); wxJump = true; }
+  let adv = state === 'menu' ? dt : live ? missionT - wxLastM : 0;
+  if (adv < 0) adv = 0;
+  wxLastM = missionT; wxT += adv;
+  if (wxHold >= 0) { wxBlend(WXROW[wxHold], WXROW[wxHold], 0); wxWet = wxHoldWet; }
+  else if (wxJump || adv > 2) wxSettle();
+  else { wxAt(wxT); wxWetStep(adv); }
+  // wind: mostly off the sea, swinging slowly; gusts in step with the clock
+  const gust = wxNz1(wxT * .31) * .6 + wxNz1(wxT * 1.3 + 40) * .4, wa = 2.8 + Math.sin(wxT * .013 + (wxSeed & 7)) * .4 + n.storm * .5, ws = n.wind * (1 + (gust - .5) * (.5 + n.storm * .8));
+  WX.windX = Math.cos(wa) * ws; WX.windZ = Math.sin(wa) * ws; wxGust += (Math.max(0, gust - .35) * n.storm - wxGust) * Math.min(1, dt * 3);
+  // lightning: every second of the clock is a slot that the seed fills or leaves empty, the same for every player
+  const s1 = Math.floor(wxT);
+  for (let k = Math.max(Math.floor(wxPrevT) + 1, s1 - 2); k <= s1; k++) {
+    const st = wxHold >= 0 ? n.storm : wxOne(k, 'storm');
+    if (st < .02) continue;
+    const h = hash(wxSeed ^ Math.imul(k, 0x9e3779b1)), u = (h & 0xffff) / 65536, h2 = hash(h);
+    if (u < .09 * st * st) {
+      // in or around the city: one in four comes down among the houses
+      const a = (h2 & 0xfff) / 4096 * 6.283, rad = (h2 >>> 12 & 3) === 0 ? (h2 >>> 14 & 255) / 255 * 60 : 80 + (h2 >>> 14 & 255) / 255 * 300;
+      wxStrike(k + (h >>> 16 & 255) / 300, MAPC.x + Math.cos(a) * rad, MAPC.z + Math.sin(a) * rad, h2, .7 + (h2 >>> 22 & 15) / 50);
+    } else if (u < .09 * st * st + .2 * st) {
+      const a = (h2 & 0xfff) / 4096 * 6.283, el = .25 + (h2 >>> 12 & 255) / 255 * .6;
+      wxSheet.t = k + (h >>> 16 & 255) / 300; wxSheet.x = Math.cos(a) * Math.cos(el); wxSheet.y = Math.sin(el); wxSheet.z = Math.sin(a) * Math.cos(el); wxSheet.a = .12 + (h2 >>> 20 & 255) / 255 * .2;
+      wxThunder(wxSheet.t + 2 + (h2 >>> 28) / 16, 900, .4);
+    }
+  }
+  wxPrevT = wxT;
+  const bolt = wxBolt, bI = bolt.hold ? 1 : wxStroke(wxT - bolt.t, bolt.a, bolt.b), sI = wxStroke(wxT - wxSheet.t, wxSheet.a, 9) * (REDUCED ? .6 : 1);
+  const bd = Math.hypot(bolt.x - cam.x, bolt.z - cam.z), F = Math.min(1, bI * bolt.pow * (.5 + .5 / (1 + bd * bd / 48400)) + sI * .22);
+  for (let i = 0; i < 4; i++) if (wxT >= wxThT[i]) { wxV.set(wxBolt.x - cam.x, 0, wxBolt.z - cam.z).applyQuaternion(_qi); sndThunder(wxThD[i], wxThP[i], wxThD[i] < 800 ? Math.max(-1, Math.min(1, wxV.x / (bd || 1))) : 0); wxThT[i] = Infinity; }
+  WX.rain = n.rain; WX.wet = wxWet; WX.fog = n.fog; WX.dark = n.dark; WX.flash = F;
+  // the sky
+  const u = skyMat.uniforms;
+  wxSky(n, wxT); u.uB.value.set(n.cirrus, t * .011 % 64, F * .22, n.rain);
+  u.uL1.value.set(bolt.x - cam.x, bolt.top * .8 - cam.y, bolt.z - cam.z, 0).normalize(); u.uL1.value.w = bI * 1.5; u.uL2.value.set(wxSheet.x, wxSheet.y, wxSheet.z, sI * 1.1);
+  // fog: its colour is shown as it is on the direct path, but is light like everything else when the picture pass is on
+  const fog = scene.fog, direct = renderer.toneMapping !== THREE.NoToneMapping;
+  fog.near = n.near; fog.far = n.far; wxFogC.copy(n.fogC).lerp(wxFlC, F * .3); u.uFog.value.copy(wxFogC);
+  fog.color.copy(wxFogC); if (direct) wxFilm(fog.color, n.expo);
+  // light: the sun fades behind the cloud, the sky's own soft light takes over; a flash lights everything from the bolt's side
+  const fl = F * (REDUCED ? 1.2 : 2.6), hI = n.hemiI + fl, fk = fl / hI;
+  sun.intensity = n.sunI; sun.color.copy(n.sunL);
+  hemi.intensity = hI; hemi.color.copy(n.hemiS).lerp(wxFlC, fk); hemi.groundColor.copy(n.hemiG).multiplyScalar(n.hemiI / hI);
+  hemi.position.set((bolt.x - cam.x) * fk, 1 + (bolt.top * .5 - 1) * fk, (bolt.z - cam.z) * fk);
+  gunSun.intensity = n.sunI * .95; gunSun.color.copy(n.sunL); gunHemi.intensity = hI; gunHemi.color.copy(hemi.color); gunHemi.groundColor.copy(hemi.groundColor);
+  renderer.toneMappingExposure = n.expo;
+  const ef = F * (REDUCED ? .25 : .6);
+  wxEnv[0] = n.envT.r * n.envI + ef * .72; wxEnv[1] = n.envT.g * n.envI + ef * .8; wxEnv[2] = n.envT.b * n.envI + ef; wxEnv[3] = n.envD;
+  for (const sp of flare) sp.material.opacity *= n.disc;
+  if (!motes.material.map) { motes.material.map = TEX.puff; motes.material.size = .075; motes.material.needsUpdate = true; }
+  motes.material.opacity = .5 * (.2 + .8 * n.disc) * (1 - Math.min(1, n.rain * 3));
+  const sea = GFX.sea;
+  if (sea && sea.material.color) {
+    const ud = sea.userData; if (!ud.wxC) { ud.wxC = sea.material.color.clone(); ud.wxR = sea.material.roughness; }
+    sea.material.color.copy(ud.wxC).lerp(wxSeaC, n.sea); sea.material.roughness = ud.wxR + n.sea * .3;
+  }
+  // rain, splashes, the bolt
+  const pix = Math.tan(camera.fov * Math.PI / 360) * 2 / renderer.domElement.height, few = gfxQ === 'fast' && !LITE ? .5 : 1;
+  rainFx.visible = splFx.visible = n.rain > .01;
+  if (rainFx.visible) {
+    const ru = rainMat.uniforms, fall = 8.5 + n.rain * 2, sh = ru.uShift.value;
+    sh.x = (sh.x + WX.windX * dt) % 72; sh.z = (sh.z + WX.windZ * dt) % 72; sh.y = (sh.y + fall * dt) % 96;
+    ru.uCam.value.copy(cam); ru.uBox.value.z = Math.max(0, cam.y - 8) - .5; ru.uWind.value.set(WX.windX, WX.windZ, fall); ru.uPix.value.set(pix, .04 + n.rain * .015);
+    ru.uCol.value.set(wxFogC.r * 1.25 + .05 + F, wxFogC.g * 1.25 + .05 + F, wxFogC.b * 1.25 + .06 + F, .34 + n.rain * .3);
+    rainFx.geometry.setDrawRange(0, 6 * Math.floor(WX_RAIN * few * Math.min(1, .15 + n.rain * .85)));
+    const su = splMat.uniforms;
+    su.uCam.value.copy(cam); su.uS.value.x = t % 1000; su.uCol.value.set(wxFogC.r * 1.5 + .1 + F, wxFogC.g * 1.5 + .1 + F, wxFogC.b * 1.5 + .12 + F, .75);
+    splFx.geometry.setDrawRange(0, 12 * Math.floor(WX_SPL * few * Math.min(1, n.rain * 1.2)));
+  }
+  boltFx.visible = bI > .01;
+  if (boltFx.visible) { boltMat.uniforms.uCam.value.copy(cam); boltMat.uniforms.uP.value.set(pix, bolt.top, bI * (REDUCED ? .5 : 1) * (1 - .5 * wxE(150, 600, bd)), 0); }
+  sndWeather(n.rain, wxGust);
+}
 
 {
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(GROUND_W, MAP_D), new THREE.MeshStandardMaterial({ map: TEX.ground, normalMap: bumpTex(TEX.ground, 2.6, false, 1024), roughness: .94 }));
@@ -1595,8 +2001,8 @@ function doctorBody(i) {
   return b.geo();
 }
 
-// ---------- zombies, aliens, knights ----------
-// Runs for kinds 1, 2 and 4 right after the shared walk animation, on host and guest: whatever those creatures do beyond walking.
+// ---------- zombies and aliens ----------
+// Runs for kinds 1 and 2 right after the shared walk animation, on host and guest: whatever those creatures do beyond walking.
 function creaturePose(e, dt) {}
 
 function zombieBody(k) {
@@ -1630,51 +2036,6 @@ function alienBody() {
   for (const z of [-.5, -.58, -.66]) b.cyl(.034, .034, .016, .08, 1.335, z, glow, 0, { rx: Math.PI / 2, seg: 8 });
   return b.geo();
 }
-function knightBody() {
-  const b = new Parts(), ST = 0xb9c0c8, DS = 0x7d858e, RED = 0xa82d28, BLUE = 0x2f5fb3, GOLD = 0xd9b04a, dk = 0x17181b;
-  b.cyl(.18, .185, .16, 0, .97, 0, DS, 9, { seg: 12, sz: .66 });
-  for (const x of [-.13, 0, .13]) b.box(.125, .2, .03, x, .93, -.125, ST, 9);
-  b.cyl(.22, .175, .46, 0, 1.27, 0, ST, 9, { seg: 12, sz: .62 });
-  b.box(.24, .5, .015, 0, 1.2, -.138, BLUE, 0, { front: 15 });
-  b.box(.38, .06, .25, 0, 1.06, 0, GOLD, 5);
-  b.ball(.1, .075, .1, -.24, 1.45, 0, ST, 9, { ws: 8, hs: 5 }); b.ball(.1, .075, .1, .24, 1.45, 0, ST, 9, { ws: 8, hs: 5 });
-  b.cyl(.075, .09, .07, 0, 1.5, 0, DS, 9, { seg: 10 });
-  b.cyl(.118, .124, .25, 0, 1.635, 0, ST, 9, { seg: 12 }); b.ball(.118, .05, .118, 0, 1.76, 0, ST, 9, { tl: Math.PI * .5, ws: 12, hs: 4 });
-  b.box(.17, .022, .02, 0, 1.655, -.118, dk, 0); b.box(.02, .1, .02, 0, 1.6, -.12, dk, 0);
-  b.box(.03, .2, .22, 0, 1.87, .03, RED, 3, { rx: -.2 });
-  b.box(.44, .78, .03, 0, 1.03, .16, RED, 3, { taper: [.75, 1], rx: .08 });
-  arm(b, -.24, 1.41, 0, -.3, 1.2, -.08, -.3, 1.12, -.26, ST, 9, DS);
-  b.box(.05, .62, .46, -.39, 1.16, -.16, BLUE, 0, { rz: Math.PI, taper: [1, .5] });
-  b.box(.02, .3, .3, -.42, 1.2, -.16, GOLD, 15);
-  return b.geo();
-}
-function knightArm() {
-  const a = new Parts(), ST = 0xb9c0c8, DS = 0x7d858e, GOLD = 0xd9b04a;
-  a.ball(.07, .07, .07, 0, 0, 0, ST, 9, { ws: 7, hs: 5 });
-  a.limb(0, 0, 0, 0, -.26, 0, .06, .05, ST, 9, 7); a.limb(0, -.26, 0, 0, -.5, 0, .05, .042, ST, 9, 7); a.ball(.05, .05, .055, 0, -.52, 0, DS, 9, { ws: 7, hs: 5 });
-  a.box(.045, .012, 1.05, 0, -.52, -.66, 0xe3e9ef, 5); a.box(.012, .012, .25, 0, -.52, -1.2, 0xe3e9ef, 5, { ry: .0 });
-  a.box(.2, .03, .035, 0, -.52, -.12, GOLD, 5); a.cyl(.016, .016, .14, 0, -.52, -.04, 0x3a2a1c, 7, { rx: Math.PI / 2, seg: 6 }); a.ball(.025, .025, .025, 0, -.52, .04, GOLD, 5, { ws: 6, hs: 4 });
-  return a.geo();
-}
-function dragonParts(friendly) {
-  const b = new Parts(), main = friendly ? 0x3f7fd6 : 0xa3271f, belly = friendly ? 0xf2c94c : 0x3a1a14, horn = friendly ? 0xe8e2d0 : 0x1c1412, eye = friendly ? 0xbfe9ff : 0xffc040, WG = friendly ? 0x2a5aa8 : 0x6e1712;
-  b.ball(.36, .32, .72, 0, 0, 0, main, 10, { ws: 12, hs: 8 }); b.ball(.29, .24, .6, 0, -.1, 0, belly, 10, { ws: 10, hs: 6 });
-  b.limb(0, .1, -.55, 0, .32, -.9, .17, .12, main, 10, 8); b.limb(0, .32, -.9, 0, .42, -1.12, .12, .11, main, 10, 8);
-  b.box(.24, .2, .34, 0, .44, -1.22, main, 10, { taper: [.8, .9] }); b.box(.17, .11, .26, 0, .4, -1.46, main, 10, { taper: [.8, .8] }); b.box(.15, .04, .24, 0, .32, -1.44, belly, 0);
-  b.limb(-.08, .52, -1.12, -.12, .68, -.92, .03, .008, horn, 0, 5); b.limb(.08, .52, -1.12, .12, .68, -.92, .03, .008, horn, 0, 5);
-  b.ball(.03, .03, .02, -.11, .48, -1.3, eye, 0, { ws: 5, hs: 3 }); b.ball(.03, .03, .02, .11, .48, -1.3, eye, 0, { ws: 5, hs: 3 });
-  for (let i = 0; i < 6; i++) b.box(.03, .1, .12, 0, .3 - i * .012, -.45 + i * .22, horn, 0, { rx: -.5 });
-  b.limb(0, 0, .6, 0, .06, 1.15, .16, .1, main, 10, 8); b.limb(0, .06, 1.15, 0, .02, 1.6, .1, .04, main, 10, 7); b.box(.24, .03, .22, 0, .02, 1.7, belly, 0, { ry: Math.PI / 4 });
-  for (const sx of [-1, 1]) for (const z of [-.3, .3]) { b.limb(sx * .22, -.15, z, sx * .26, -.38, z - .06, .07, .04, main, 10, 6); b.box(.08, .03, .12, sx * .26, -.4, z - .1, horn, 0); }
-  const wing = sd => {
-    const w = new Parts();
-    w.limb(0, 0, 0, sd * .7, .12, -.1, .05, .035, main, 10, 6); w.limb(sd * .7, .12, -.1, sd * 1.45, .02, .1, .035, .012, main, 10, 5);
-    w.box(1.35, .015, .75, sd * .72, .03, .3, WG, 10, { ry: sd * .12 });
-    w.limb(sd * .7, .12, -.1, sd * .9, 0, .7, .02, .008, main, 0, 4); w.limb(sd * .35, .06, -.05, sd * .4, 0, .66, .02, .008, main, 0, 4);
-    return w.geo();
-  };
-  return { body: b.geo(), wingL: wing(-1), wingR: wing(1) };
-}
 const cast = m => { m.castShadow = true; m.receiveShadow = true; return m; };
 function buildTrooper(ci) {
   const t = tpl('tr' + ci, () => Object.assign({ body: trooperBody(TEAM_COL[ci]) }, legParts({ col: 0xb3a67c, tile: 1, pad: 0x4f5540, boot: 0x6b5a3e, extra: (sd, th) => { if (sd > 0) { th.box(.05, .15, .1, .09, -.2, 0, 0x2c2e2b, 7); th.box(.03, .06, .05, .1, -.1, -.02, 0x1c1c1c, 5); } else th.box(.04, .12, .11, -.09, -.24, 0, 0xa59870, 1); } })));
@@ -1697,21 +2058,6 @@ function buildZombie() {
 function buildAlien() {
   const t = tpl('al', () => Object.assign({ body: alienBody() }, legParts({ col: 0x2f8f8a, tile: 12, rT: .066, boot: 0x1b2428 })));
   const f = rig(t, .9, .08); f.g.scale.set(.95, 1.15, .95); f.flash = muzzle(f.g, .08, 1.335, -.82, .5, 0x7dffb0); return f;
-}
-function buildKnight() {
-  const t = tpl('kn', () => Object.assign({ body: knightBody(), arm: knightArm() }, legParts({ col: 0xb9c0c8, tile: 9, rT: .09, pad: 0xd0d6dc, boot: 0x7d858e })));
-  const f = rig(t, .9, .1);
-  f.arm = new THREE.Group(); f.arm.position.set(.26, 1.41, 0); f.arm.rotation.x = .3; f.g.add(f.arm); f.arm.add(cast(new THREE.Mesh(t.arm, atlasMat)));
-  f.flash = muzzle(f.g, 0, 1.2, -.5, .01, 0xffffff); return f;
-}
-function buildDragon(friendly) {
-  const t = tpl(friendly ? 'dgF' : 'dgE', () => dragonParts(friendly));
-  const g = new THREE.Group(); g.rotation.order = 'YXZ';
-  g.add(cast(new THREE.Mesh(t.body, atlasMat)));
-  const wingL = new THREE.Group(), wingR = new THREE.Group();
-  wingL.position.set(-.28, .2, -.1); wingR.position.set(.28, .2, -.1); g.add(wingL, wingR);
-  wingL.add(cast(new THREE.Mesh(t.wingL, atlasMat))); wingR.add(cast(new THREE.Mesh(t.wingR, atlasMat)));
-  return { g, legL: new THREE.Object3D(), legR: new THREE.Object3D(), wingL, wingR, flash: muzzle(g, 0, .36, -1.75, .9, friendly ? 0x8fd8ff : 0xffa030) };
 }
 
 // ============================================================
@@ -2007,6 +2353,39 @@ function sTone(freq, dur, gain, type, to) {
 function sndShot(vol, pan, small) { sNoise(small ? .09 : .13, small ? 2400 : 1700, 'bandpass', .55 * vol, pan); sNoise(.22, 280, 'lowpass', .7 * vol, pan); }
 function sndBoom(vol) { sNoise(1.3, 160, 'lowpass', 1.4 * vol); sNoise(.5, 900, 'bandpass', .5 * vol); sTone(90, .6, .5 * vol, 'sine', 30); }
 function sndRadio() { sTone(1250, .07, .07, 'sine'); setTimeout(() => sTone(1650, .07, .07, 'sine'), 90); }
+// Weather: a bed of rain and storm wind that follows WX, and thunder. All of it stays under the gunfire.
+let wxSnd = null;
+function sndWeather(rain, gust) {
+  if (!AC) return;
+  if (!wxSnd) {
+    const mk = (type, freq, q, rate) => {
+      const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+      s.buffer = noiseBuf; s.loop = true; s.playbackRate.value = rate; f.type = type; f.frequency.value = freq; f.Q.value = q; g.gain.value = 0;
+      s.connect(f); f.connect(g); g.connect(master); s.start(0, Math.random() * 1.5);
+      return { f, g };
+    };
+    wxSnd = { hiss: mk('highpass', 2400, .4, 1), patter: mk('bandpass', 760, .45, .7), wind: mk('bandpass', 400, 1.2, .5), at: 0, rain: -1, gust: -1 };
+  }
+  const now = AC.currentTime;
+  if (now - wxSnd.at < .15 || (Math.abs(rain - wxSnd.rain) < .004 && Math.abs(gust - wxSnd.gust) < .01)) return;
+  wxSnd.at = now; wxSnd.rain = rain; wxSnd.gust = gust;
+  wxSnd.hiss.g.gain.setTargetAtTime(rain * rain * .05, now, .3); wxSnd.patter.g.gain.setTargetAtTime(rain * .07, now, .3);
+  wxSnd.wind.g.gain.setTargetAtTime(gust * .16, now, .35); wxSnd.wind.f.frequency.setTargetAtTime(320 + gust * 420, now, .5);
+}
+// dist in metres, power 0..1: a crack when it is close, then a rumble that swells, rolls and dies away
+function sndThunder(dist, power, pan) {
+  if (!AC) return;
+  const t = AC.currentTime, near = Math.max(0, 1 - dist / 420), vol = power * (.16 + .5 / (1 + dist / 240)), len = 4 + Math.random() * 2.5;
+  if (near > .1) sNoise(.18, 2200, 'bandpass', .55 * near * vol, pan);
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = noiseBuf; s.loop = true; s.playbackRate.value = .5 + Math.random() * .2;
+  f.type = 'lowpass'; f.frequency.setValueAtTime(240 + near * 520, t); f.frequency.exponentialRampToValueAtTime(70, t + len * .8);
+  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .05 + (1 - near) * .5);
+  for (let i = 0, at = t + .3; i < 5; i++) { at += .3 + Math.random() * .5; g.gain.linearRampToValueAtTime(vol * (.25 + Math.random() * .6) * (1 - i / 6), at); }
+  g.gain.exponentialRampToValueAtTime(.0005, t + len);
+  s.connect(f); f.connect(g); out(g, pan); s.start(t, Math.random()); s.stop(t + len + .1);
+  if (near > .3) sTone(58, 1.1, .32 * near * vol, 'sine', 30);
+}
 
 // ============================================================
 // Game state
@@ -2071,7 +2450,7 @@ function explode(x, y, z, R, dmg, opts) {
   if (!REDUCED) P.shake = Math.max(P.shake, Math.max(0, 1 - dp / 40));
   const sy = Math.max(.7, y + .5);
   if (!(opts && opts.noEnemy)) for (const e of enemies) {
-    if (e.dead || e.ally) continue;
+    if (e.dead) continue;
     const d = Math.hypot(e.x - x, e.z - z);
     if (d < R && los(x, sy, z, e.x, 1.2, e.z)) hurtEnemy(e, dmg * (1 - d / R) * 1.7, false, opts && opts.world ? NOBODY : undefined);
     else if (d < 55) alertEnemy(e, false, .3);
@@ -2080,31 +2459,27 @@ function explode(x, y, z, R, dmg, opts) {
 }
 
 // ---------- spawning ----------
-// Every unit in the world, hostile or friendly, lives in the same list. kind: 0 militia, 1 zombie, 2 alien, 3 hostile dragon, 4 knight (ally), 5 friendly dragon.
+// Every unit in the world, hostile or friendly, lives in the same list. kind: 0 militia, 1 zombie, 2 alien.
 const KIND = [
-  { hp: 100, headY: 1.6, topY: 1.48 }, { hp: 150, headY: 1.58, topY: 1.45 }, { hp: 130, headY: 1.86, topY: 1.68 },
-  { hp: 90, fly: true }, { hp: 320, headY: 1.6, topY: 1.48, ally: true }, { hp: 9999, fly: true, ally: true }
+  { hp: 100, headY: 1.6, topY: 1.48 }, { hp: 150, headY: 1.58, topY: 1.45 }, { hp: 130, headY: 1.86, topY: 1.68 }
 ];
 const ZOMBIE_CELLS = [[7, 9], [8, 9], [9, 9], [6, 10], [19, 22], [20, 22], [21, 22], [20, 21]];
 const ALIEN_CELLS = [[15, 13], [19, 14], [16, 12], [25, 7]];
-const DRAGON_CELLS = [[5, 13], [24, 24], [18, 5]];
 const PLASMA_CELLS = [[15, 3], [16, 9], [10, 14], [12, 24]];
 function spawnEnemy(x, z, combat, id, kind) {
   kind = kind | 0; if (!KIND[kind]) kind = 0;
   const K = KIND[kind];
-  const f = kind === 1 ? buildZombie() : kind === 2 ? buildAlien() : kind === 3 ? buildDragon(false) : kind === 4 ? buildKnight() : kind === 5 ? buildDragon(true)
-    : buildMilitia();
-  const y0 = K.fly ? 6 : 0;
+  const f = kind === 1 ? buildZombie() : kind === 2 ? buildAlien() : buildMilitia();
   const e = {
-    id: id === undefined ? NET.nextId++ : id, kind, ally: !!K.ally, fly: !!K.fly, unit: true, x, z, y: y0, nx: x, nz: z, ny: y0, nyaw: 0, yaw: Math.random() * 6.28,
-    hp: K.hp, state: K.ally ? 'ally' : 'idle', dead: false, deadT: 0, hx: x, hz: z, tx: x, tz: z,
+    id: id === undefined ? NET.nextId++ : id, kind, unit: true, x, z, y: 0, nx: x, nz: z, ny: 0, nyaw: 0, yaw: Math.random() * 6.28,
+    hp: K.hp, state: 'idle', dead: false, deadT: 0, hx: x, hz: z, tx: x, tz: z,
     headY: K.headY || 1.6, topY: K.topY || 1.48, eye: 1.3, crouch: false, speed: 0, gone: false, field: null, nav: null, slot: 9,
-    g: f.g, f, legL: f.legL, legR: f.legR, flash: f.flash, flashT: 0, swing: 0, sees: false, losT: Math.random() * .2, notice: 0, tg: null, fireN: 0, myHit: -9, myHead: false,
+    g: f.g, f, legL: f.legL, legR: f.legR, flash: f.flash, flashT: 0, sees: false, losT: Math.random() * .2, notice: 0, tg: null, fireN: 0, myHit: -9, myHead: false,
     atkT: 1 + Math.random(), orb: Math.random() * 6.28, spd: 2 + Math.random() * 1.2,
     wanderT: Math.random() * 3, strafeT: 0, strafeDir: 0, range: 9 + Math.random() * 12, react: 0, fireT: 0, burst: 0, lastSeen: 0, walk: Math.random() * 6, mv: 0
   };
-  f.g.position.set(x, y0, z); scene.add(f.g); enemies.push(e);
-  if (combat && !K.ally) { e.state = 'combat'; e.react = .8; e.burst = 3; }
+  f.g.position.set(x, 0, z); scene.add(f.g); enemies.push(e);
+  if (combat) { e.state = 'combat'; e.react = .8; e.burst = 3; }
   return e;
 }
 function freeNeighbours(c, r) {
@@ -2136,9 +2511,7 @@ function spawnInitialEnemies() {
   const jit = () => (Math.random() - .5) * 2;
   for (const [c, r] of ZOMBIE_CELLS) if (!solid(c, r)) spawnEnemy(cx(c) + jit(), cx(r) + jit(), false, undefined, 1);
   for (const [c, r] of ALIEN_CELLS) if (!solid(c, r)) spawnEnemy(cx(c) + jit(), cx(r) + jit(), false, undefined, 2);
-  for (const [c, r] of DRAGON_CELLS) spawnEnemy(cx(c), cx(r), false, undefined, 3);
   for (const o of [[-4, 4], [3, 7]]) { const d = spawnEnemy(cx(SP.S[0]) + o[0], cx(SP.S[1]) + o[1], false, undefined, 5); d.y = d.ny = 14; }
-  NET.knightT = 4; NET.knightN = 0;
 }
 // Hostages, jammer and objective flags back to the start of a mission.
 function resetWorld() {
@@ -2157,6 +2530,7 @@ function resetGame() {
   for (const f of fx) { scene.remove(f.o); if (f.end) f.end(); } fx.length = 0;
   for (const g of grenades) scene.remove(g.m); grenades.length = 0;
   D = DIFFS[diffKey];
+  wxReset();
   Object.assign(P, { x: cx(SP.S[0]), z: cx(SP.S[1]), yaw: -0.75, pitch: 0, hp: 100, vx: 0, vz: 0, eye: 1.65, crouch: false, kick: 0, heat: 0, shake: 0, bobT: 0, lastDmg: 99, speed: 0, dead: false, respawnT: 0 });
   W = [
     { name: 'רובה צלפים', auto: false, rate: .6, dmg: 130, mag: 6, cap: 6, res: 30, maxRes: 48, spread: .022, aimSpread: .0004, reload: 2.4, recoil: .03, zoom: 16, scope: true, loud: 52 },
@@ -2176,7 +2550,7 @@ function resetGame() {
   computeFlow(P.x, P.z); flowT = 0;
   radio('עורב, נחתת בקצה הדרומי של זהארה. שלושה רופאים מוחזקים במתחמים שלפניך.');
   radio('כל עוד משדר השיבוש פועל, אין לנו תמונת אויב. התקדם בשקט, מחסה למחסה.');
-  radio('שים לב: בשטח מסתובבים גם זומבים, חייזרים ודרקונים אדומים. האבירים והדרקונים הכחולים איתך.');
+  radio('שים לב: בשטח מסתובבים גם זומבים וחייזרים.');
   radio('טנק ומסוק עומדים לרשותך ליד נקודת הנחיתה. החזק E כדי לעלות עליהם.');
   renderObjectives(); hudCache = '';
 }
@@ -2223,12 +2597,6 @@ function damagePlayer(dmg, sx, sz) {
   }
 }
 function rayEnemy(ox, oy, oz, dx, dy, dz, e) {
-  if (e.fly) {
-    const fx2 = e.x - ox, fy = e.y - oy, fz = e.z - oz, tc = fx2 * dx + fy * dy + fz * dz;
-    if (tc <= 0) return null;
-    const d2 = fx2 * fx2 + fy * fy + fz * fz - tc * tc;
-    return d2 < .6 ? { t: tc - Math.sqrt(.6 - d2), head: false } : null;
-  }
   let best = null;
   const hx = e.x - ox, hy = e.headY - oy, hz = e.z - oz, tc = hx * dx + hy * dy + hz * dz;
   if (tc > 0) { const d2 = hx * hx + hy * hy + hz * hz - tc * tc; if (d2 < .045) best = { t: tc - Math.sqrt(.045 - d2), head: true }; }
@@ -2255,7 +2623,7 @@ function playerFire() {
     const yaw = P.yaw + (Math.random() - .5) * 2 * sp, pitch = P.pitch + (Math.random() - .5) * 2 * sp, cp = Math.cos(pitch);
     const dx = -Math.sin(yaw) * cp, dy = Math.sin(pitch), dz = -Math.cos(yaw) * cp;
     let tHit = rayWorld(ox, oy, oz, dx, dy, dz, reach), target = null, head = false;
-    for (const e of enemies) { if (e.dead || e.ally) continue; const h = rayEnemy(ox, oy, oz, dx, dy, dz, e); if (h && h.t < tHit) { tHit = h.t; target = e; head = h.head; } }
+    for (const e of enemies) { if (e.dead) continue; const h = rayEnemy(ox, oy, oz, dx, dy, dz, e); if (h && h.t < tHit) { tHit = h.t; target = e; head = h.head; } }
     const hx = ox + dx * tHit, hy = oy + dy * tHit, hz = oz + dz * tHit;
     if (k < 4) tracer(ox + dx * .7 + Math.cos(P.yaw) * .16, oy - .12 + dy * .7, oz + dz * .7 - Math.sin(P.yaw) * .16, hx, hy, hz, w.plasma ? 0x7dffb0 : 0xffe2a0);
     if (target) { any = true; puff(hx, hy, hz, 0x4a2520, .35, .35, .6, 2, .7); hurtEnemy(target, w.dmg * (head ? (n > 1 ? 1.5 : 4) : 1), head); }
@@ -2299,18 +2667,11 @@ function attackFx(e, T, hit) {
   if (e.kind === 0) { e.flashT = .06; shotSound(e); shotTracer(e, T, hit, 0xffb070, 1.3); }
   else if (e.kind === 2) { e.flashT = .08; if (near < 70) sTone(900, .12, .12 * Math.max(.15, 1 - near / 70), 'sawtooth', 260); shotTracer(e, T, hit, 0x7dffb0, 1.5); }
   else if (e.kind === 1) { if (near < 30) sNoise(.25, 220, 'lowpass', .35 * (1 - near / 30)); }
-  else if (e.kind === 4) { e.swing = .35; if (near < 40) sTone(1500, .07, .1 * (1 - near / 40), 'triangle', 700); }
-  else {
-    e.flashT = .25;
-    const sx = e.x - Math.sin(e.yaw) * 1.4, sz = e.z - Math.cos(e.yaw) * 1.4, sy = e.y + .3, ty = T.unit ? T.y + 1 : T.eye - .3;
-    for (let i = 1; i <= 6; i++) { const k = i / 6; puff(sx + (T.x - sx) * k, sy + (ty - sy) * k, sz + (T.z - sz) * k, e.kind === 5 ? 0x6fc8ff : 0xff8a2a, .5 + k * .6, .35 + k * .2, .6, 1.5, .85); }
-    if (near < 50) sNoise(.4, 700, 'bandpass', .3 * (1 - near / 50));
-  }
 }
 function hurtUnit(u, dmg) {
   if (u.dead) return;
   u.hp -= dmg;
-  if (u.hp <= 0) { u.dead = true; u.deadT = 0; if (u.kind === 4) banner('אביר נפל בקרב'); }
+  if (u.hp <= 0) { u.dead = true; u.deadT = 0; }
 }
 function dealDamage(e, T, dmg) {
   if (T.unit) hurtUnit(T, dmg);
@@ -2339,20 +2700,10 @@ function pickTarget(e) {
     const d = Math.hypot(t.x - e.x, t.z - e.z), sv = d < 95 && los(e.x, 1.55, e.z, t.x, t.eye, t.z), score = d + (sv ? 0 : 500) - (t === e.tg ? 4 : 0);
     if (score < bs) { bs = score; best = t; sees = sv; }
   }
-  // a knight in plain sight is a fair target too
-  for (const k of enemies) if (k.kind === 4 && !k.dead && k.y < .5) {
-    const d = Math.hypot(k.x - e.x, k.z - e.z);
-    if (d < 40 && d + 6 < bs && los(e.x, 1.55, e.z, k.x, 1.3, k.z)) { bs = d + 6; best = k; sees = true; }
-  }
   e.tg = best; e.sees = sees;
 }
 function deathAnim(e, dt) {
   e.deadT += dt;
-  if (e.fly) {
-    if (e.y > .35) { e.y = Math.max(.35, e.y - dt * 9); e.g.rotation.z += dt * 4; }
-    e.g.position.set(e.x, e.deadT > 10 ? .35 - (e.deadT - 10) * .3 : e.y, e.z);
-    return;
-  }
   const k = Math.min(1, e.deadT / .45);
   e.g.rotation.x = -k * Math.PI / 2; e.g.position.set(e.x, .14 * k, e.z); walkPose(e.f, 0, 0);
   if (e.deadT > 10) e.g.position.y = .14 - (e.deadT - 10) * .3;
@@ -2363,21 +2714,8 @@ function animEnemy(e, px, pz, dt) {
   e.walk += moved * dt * 3.2;
   walkPose(e.f, e.walk, e.mv);
   if (e.flashT > 0) { e.flashT -= dt; e.flash.visible = e.flashT > 0; }
-  if (e.f.arm) { e.swing = Math.max(0, e.swing - dt); e.f.arm.rotation.x = .3 + 1.6 * (e.swing / .35); }
   e.g.position.set(e.x, e.y, e.z); e.g.rotation.y = e.yaw;
-  if (e.kind === 1 || e.kind === 2 || e.kind === 4) creaturePose(e, dt);
-}
-function dragonPose(e, dt) {
-  e.walk += dt * 9;
-  e.f.wingL.rotation.z = Math.sin(e.walk) * .7; e.f.wingR.rotation.z = -Math.sin(e.walk) * .7;
-  if (e.flashT > 0) { e.flashT -= dt; e.flash.visible = e.flashT > 0; }
-  e.g.position.set(e.x, e.y, e.z); e.g.rotation.y = e.yaw;
-}
-function landFx(e) {
-  for (let i = 0; i < 7; i++) puff(e.x + (Math.random() - .5) * 2, .3, e.z + (Math.random() - .5) * 2, 0xcbb48a, .8, .9, 1.2, 3, .7);
-  const d = Math.hypot(e.x - P.x, e.z - P.z);
-  if (d < 60) sNoise(.5, 140, 'lowpass', .9 * (1 - d / 60));
-  if (!REDUCED && d < 14) P.shake = Math.max(P.shake, .5);
+  if (e.kind === 1 || e.kind === 2) creaturePose(e, dt);
 }
 function nearestPlayer(e) {
   let b = null, bd = 1e9;
@@ -2409,7 +2747,6 @@ function updateZombie(e, dt) {
     e.losT = .3 + Math.random() * .2;
     let T = nearestPlayer(e), bd = T ? Math.hypot(T.x - e.x, T.z - e.z) : 1e9;
     if (e.state === 'idle' && T && bd < (T.crouch ? 16 : 30)) e.state = 'combat';
-    for (const k of enemies) if (k.kind === 4 && !k.dead && k.y < .5) { const d = Math.hypot(k.x - e.x, k.z - e.z); if (d < 10 && d < bd) { bd = d; T = k; e.state = 'combat'; } }
     e.tg = T;
   }
   const T = e.tg, px = e.x, pz = e.z;
@@ -2421,92 +2758,8 @@ function updateZombie(e, dt) {
   } else wanderStep(e, dt);
   animEnemy(e, px, pz, dt);
 }
-function flyStep(e, tx, tz, ty, sp, dt) {
-  const dx = tx - e.x, dz = tz - e.z, d = Math.hypot(dx, dz) || 1, st = Math.min(d, sp * dt);
-  e.x = Math.max(5, Math.min(COLS * CELL - 5, e.x + dx / d * st)); e.z = Math.max(5, Math.min(MAP_D - 5, e.z + dz / d * st));
-  e.y += (Math.max(ty, heightAt(e.x, e.z) + 2.5) - e.y) * Math.min(1, dt * 2);
-  if (d > .6) e.yaw = turnTo(e.yaw, Math.atan2(-dx, -dz), dt * 4);
-}
-function updateDragonFoe(e, dt) {
-  if (e.dead) { deathAnim(e, dt); return; }
-  e.orb += dt * .7; e.losT -= dt;
-  if (e.losT <= 0) {
-    e.losT = .4; e.tg = nearestPlayer(e);
-    if (e.state === 'idle' && e.tg && Math.hypot(e.tg.x - e.x, e.tg.z - e.z) < 38) e.state = 'combat';
-  }
-  const T = e.tg;
-  if (e.state === 'combat' && T) {
-    flyStep(e, T.x + Math.cos(e.orb) * 9, T.z + Math.sin(e.orb) * 9, 4.5 + Math.sin(e.orb * 2), 7, dt);
-    e.atkT -= dt;
-    if (e.atkT <= 0 && Math.hypot(T.x - e.x, T.z - e.z) < 16 && los(e.x, e.y, e.z, T.x, T.eye, T.z)) {
-      e.atkT = 1.8 * D.react + Math.random(); e.fireN = (e.fireN + 1) % 1000; e.yaw = Math.atan2(-(T.x - e.x), -(T.z - e.z));
-      attackFx(e, T, true);
-      if (Math.random() < .5 * D.acc) dealDamage(e, T, 10 * D.dmg);
-    }
-  } else flyStep(e, e.hx + Math.cos(e.orb) * 6, e.hz + Math.sin(e.orb) * 6, 6, 4, dt);
-  dragonPose(e, dt);
-}
-function updateDragonFriend(e, dt) {
-  e.orb += dt * .9; e.losT -= dt;
-  if (e.losT <= 0 || (e.tg && e.tg.dead)) {
-    e.losT = .5;
-    let b = null, bd = 26;
-    for (const k of enemies) if (!k.ally && !k.dead) { const d = Math.hypot(k.x - e.x, k.z - e.z); if (d < bd && los(e.x, e.y, e.z, k.x, k.fly ? k.y : 1.2, k.z)) { bd = d; b = k; } }
-    e.tg = b;
-  }
-  const T = e.tg, O = nearestPlayer(e);
-  if (T) {
-    flyStep(e, T.x + Math.cos(e.orb) * 6, T.z + Math.sin(e.orb) * 6, 4, 8, dt);
-    e.atkT -= dt;
-    if (e.atkT <= 0 && Math.hypot(T.x - e.x, T.z - e.z) < 12) {
-      e.atkT = 1.7; e.fireN = (e.fireN + 1) % 1000; e.yaw = Math.atan2(-(T.x - e.x), -(T.z - e.z));
-      attackFx(e, T, true); hurtEnemy(T, 22, false, NOBODY);
-    }
-  } else if (O) flyStep(e, O.x + Math.cos(e.orb) * 4, O.z + Math.sin(e.orb) * 4, 3.6, 9, dt);
-  dragonPose(e, dt);
-}
-function updateKnight(e, dt) {
-  if (e.dead) { deathAnim(e, dt); return; }
-  const px = e.x, pz = e.z;
-  if (e.y > 0) { e.y = Math.max(0, e.y - 26 * dt); if (e.y === 0) landFx(e); animEnemy(e, px, pz, dt); return; }
-  e.losT -= dt;
-  if (e.losT <= 0 || (e.tg && e.tg.dead)) {
-    e.losT = .5;
-    let b = null, bd = 34;
-    for (const k of enemies) if (!k.ally && !k.dead && !k.fly) { const d = Math.hypot(k.x - e.x, k.z - e.z); if (d < bd) { bd = d; b = k; } }
-    e.tg = b;
-    if (b) { if (!e.nav) e.nav = new Int16Array(COLS * ROWS); computeFlow(b.x, b.z, e.nav); }
-  }
-  const T = e.tg;
-  if (T) {
-    const dx = T.x - e.x, dz = T.z - e.z, d = Math.hypot(dx, dz) || .001;
-    if (d > 1.7) walkTo(e, T, e.nav, 4.3, dt); else e.yaw = turnTo(e.yaw, Math.atan2(-dx, -dz), dt * 8);
-    e.atkT -= dt;
-    if (d < 2.1 && e.atkT <= 0) { e.atkT = .95; e.fireN = (e.fireN + 1) % 1000; attackFx(e, T, true); hurtEnemy(T, 42, false, NOBODY); }
-  } else {
-    const O = nearestPlayer(e);
-    if (O && Math.hypot(O.x - e.x, O.z - e.z) > 5) walkTo(e, O, O.field, 4.3, dt);
-  }
-  animEnemy(e, px, pz, dt);
-}
 function updateUnit(e, dt) {
-  if (e.kind === 1) updateZombie(e, dt); else if (e.kind === 3) updateDragonFoe(e, dt); else if (e.kind === 4) updateKnight(e, dt); else if (e.kind === 5) updateDragonFriend(e, dt); else updateEnemy(e, dt);
-}
-// Knights drop in next to a player: two early on, then a fresh one whenever the team is short of them.
-function hostSpawns(dt) {
-  NET.knightT -= dt;
-  if (NET.knightT > 0 || !NET.tl.length) return;
-  NET.knightT = NET.knightN < 1 ? 7 : 40;
-  let alive = 0; for (const e of enemies) if (e.kind === 4 && !e.dead) alive++;
-  if (alive >= Math.min(3, 1 + NET.tl.length)) return;
-  const T = pick(NET.tl);
-  for (let i = 0; i < 10; i++) {
-    const a = Math.random() * 6.28, rr = 3 + Math.random() * 3, x = T.x + Math.cos(a) * rr, z = T.z + Math.sin(a) * rr;
-    if (blocked(x, z, .6)) continue;
-    const k = spawnEnemy(x, z, false, undefined, 4); k.y = k.ny = 45; NET.knightN++;
-    banner('אביר צונח מהשמיים!');
-    return;
-  }
+  if (e.kind === 1) updateZombie(e, dt); else updateEnemy(e, dt);
 }
 function updateEnemy(e, dt) {
   if (e.dead) { deathAnim(e, dt); return; }
@@ -2563,14 +2816,14 @@ function updateEnemyMirror(e, dt) {
   if (e.dead) { deathAnim(e, dt); return; }
   const px = e.x, pz = e.z, py = e.y, k = Math.min(1, dt * 10);
   e.x += (e.nx - e.x) * k; e.z += (e.nz - e.z) * k; e.yaw = turnTo(e.yaw, e.nyaw, dt * 8);
-  if (e.kind === 4) { e.y = e.ny > e.y ? e.ny : Math.max(e.ny, e.y - 26 * dt); if (py > 0 && e.y === 0) landFx(e); } else e.y += (e.ny - e.y) * k;
-  if (e.fly) dragonPose(e, dt); else animEnemy(e, px, pz, dt);
+  e.y += (e.ny - e.y) * k;
+  animEnemy(e, px, pz, dt);
 }
 function separate() {
   for (let i = 0; i < enemies.length; i++) {
-    const a = enemies[i]; if (a.dead || a.fly || a.y > 0) continue;
+    const a = enemies[i]; if (a.dead) continue;
     for (let j = i + 1; j < enemies.length; j++) {
-      const b = enemies[j]; if (b.dead || b.fly || b.y > 0) continue;
+      const b = enemies[j]; if (b.dead) continue;
       const dx = b.x - a.x, dz = b.z - a.z, d2 = dx * dx + dz * dz;
       if (d2 < .64 && d2 > 1e-4) { const d = Math.sqrt(d2), p = (.8 - d) / 2; moveEnt(a, -dx / d * p, -dz / d * p, .35); moveEnt(b, dx / d * p, dz / d * p, .35); }
     }
@@ -2882,7 +3135,7 @@ function buildWorld() {
   const h = [0]; let bits = 0;
   hostages.forEach((o, i) => { if (o.free) bits |= 1 << i; h.push(Math.round(o.x * 10), Math.round(o.z * 10)); });
   h[0] = bits;
-  return { m: NET.mission, d: diffKey, e, h, j: [J.destroyed ? 2 : J.planted ? 1 : 0, Math.max(0, Math.round(J.timer * 10))], x: extractOpen ? 1 : 0, won: NET.won ? 1 : 0, k: NET.dmgOut.slice(), v: VEH.reduce((a, v) => (a.push(Math.round(v.x * 10), Math.round(v.y * 10), Math.round(v.z * 10), Math.round(v.yaw * 100)), a), []) };
+  return { m: NET.mission, d: diffKey, e, h, j: [J.destroyed ? 2 : J.planted ? 1 : 0, Math.max(0, Math.round(J.timer * 10))], x: extractOpen ? 1 : 0, won: NET.won ? 1 : 0, k: NET.dmgOut.slice(), v: VEH.reduce((a, v) => (a.push(Math.round(v.x * 10), Math.round(v.y * 10), Math.round(v.z * 10), Math.round(v.yaw * 100)), a), []), q: wxClock() };
 }
 // Guest side: mirror the host's world.
 function applyWorld(w) {
@@ -2890,6 +3143,7 @@ function applyWorld(w) {
   if (w.won && missionT < 2) return;
   const fresh = w.m !== NET.mission;
   if (fresh) { NET.mission = w.m; resetWorld(); NET.lastDmgIn = null; if (DIFFS[w.d]) D = DIFFS[w.d]; renderObjectives(); }
+  wxSync(w.q);
   const seen = new Set(), a = w.e;
   for (let i = 0; i + 9 < a.length && i < 10 * 90; i += 10) {
     const id = a[i], x = a[i + 1] / 10, z = a[i + 2] / 10, y = (+a[i + 9] || 0) / 10;
@@ -2898,19 +3152,18 @@ function applyWorld(w) {
     let e = enemyById(id); const isNew = !e;
     if (isNew) {
       e = spawnEnemy(x, z, false, id, a[i + 8] | 0); e.yaw = (+a[i + 3] || 0) / 100; e.fireN = a[i + 6] | 0; e.y = y;
-      if (e.kind === 4 && y > 5 && !fresh) banner('אביר צונח מהשמיים!');
     }
     e.nx = x; e.nz = z; e.ny = Math.max(0, Math.min(60, y)); e.nyaw = (+a[i + 3] || 0) / 100; e.hp = +a[i + 4] || 0;
-    const fl = a[i + 5] | 0; e.state = e.ally ? 'ally' : fl & 2 ? 'combat' : 'idle';
+    const fl = a[i + 5] | 0; e.state = fl & 2 ? 'combat' : 'idle';
     if ((fl & 1) && !e.dead) {
       e.dead = true; e.flash.visible = false; e.deadT = isNew ? 5 : 0;
-      if (!isNew && !e.ally) {
+      if (!isNew) {
         if (e.kind === 2) spawnPickup('plasma', e.x, e.z);
         if (missionT - e.myHit < 1.5) { stats.kills++; if (e.myHead) stats.heads++; hitT = .22; hitKill = true; if (e.kind === 0 && Math.random() < .45) spawnPickup('ammo', e.x, e.z); }
       }
     }
     const fn = a[i + 6] | 0;
-    if (fn !== e.fireN) { e.fireN = fn; if (!e.dead) { const T = targetByCode(a[i + 7] | 0); if (T) attackFx(e, T, false); else if (e.kind === 4) e.swing = .35; } }
+    if (fn !== e.fireN) { e.fireN = fn; if (!e.dead) { const T = targetByCode(a[i + 7] | 0); if (T) attackFx(e, T, false); } }
   }
   for (let i = enemies.length - 1; i >= 0; i--) if (!seen.has(enemies[i].id)) { scene.remove(enemies[i].g); enemies.splice(i, 1); }
   if (Array.isArray(w.h)) hostages.forEach((h, i) => {
@@ -3119,7 +3372,7 @@ function vehicleShot(v, shell) {
   const sp = shell ? 0 : .012, yaw = P.yaw + (Math.random() - .5) * 2 * sp, pitch = P.pitch + (Math.random() - .5) * 2 * sp, cp = Math.cos(pitch);
   const dx = -Math.sin(yaw) * cp, dy = Math.sin(pitch), dz = -Math.cos(yaw) * cp, ox = camera.position.x, oy = camera.position.y - (shell ? .5 : .12), oz = camera.position.z;
   let tHit = rayWorld(ox, oy, oz, dx, dy, dz, 220), target = null, head = false;
-  for (const e of enemies) { if (e.dead || e.ally) continue; const h = rayEnemy(ox, oy, oz, dx, dy, dz, e); if (h && h.t < tHit) { tHit = h.t; target = e; head = h.head; } }
+  for (const e of enemies) { if (e.dead) continue; const h = rayEnemy(ox, oy, oz, dx, dy, dz, e); if (h && h.t < tHit) { tHit = h.t; target = e; head = h.head; } }
   const hx = ox + dx * tHit, hy = oy + dy * tHit, hz = oz + dz * tHit;
   stats.shots++;
   if (shell) {
@@ -3141,7 +3394,7 @@ function driveTank(v, dt) {
   const ox = v.x, oz = v.z;
   moveEnt(v, -Math.sin(v.yaw) * v.spd * dt, -Math.cos(v.yaw) * v.spd * dt, 1.55);
   if (Math.hypot(v.x - ox, v.z - oz) < Math.abs(v.spd) * dt * .5) v.spd *= .6;                 // scraping along a wall
-  if (Math.abs(v.spd) > 1.5) for (const e of enemies) if (!e.dead && !e.ally && !e.fly && Math.hypot(e.x - v.x, e.z - v.z) < 2.1) hurtEnemy(e, 400, false);
+  if (Math.abs(v.spd) > 1.5) for (const e of enemies) if (!e.dead && Math.hypot(e.x - v.x, e.z - v.z) < 2.1) hurtEnemy(e, 400, false);
   v.tyaw = P.yaw - v.yaw; v.tpitch = Math.max(-.12, Math.min(.35, P.pitch));
   v.fireT -= dt; v.shellT -= dt;
   if (mouse.l && v.fireT <= 0) { v.fireT = .075; vehicleShot(v, false); }
@@ -3281,8 +3534,7 @@ function drawMinimap(t) {
   if (extractOpen && (t * 2 % 1) < .6) dot(cx(SP.X[0]), cx(SP.X[1]), '#8fd46a', 7);
   for (const e of enemies) {
     if (e.dead) continue;
-    if (e.ally) dot(e.x, e.z, '#efe2c4', 4);
-    else if (J.destroyed || (e.state === 'combat' && Math.hypot(e.x - P.x, e.z - P.z) < 45)) dot(e.x, e.z, e.kind === 1 ? '#9fd06a' : e.kind === 2 ? '#b48cf2' : '#e4483a', 4);
+    if (J.destroyed || (e.state === 'combat' && Math.hypot(e.x - P.x, e.z - P.z) < 45)) dot(e.x, e.z, e.kind === 1 ? '#9fd06a' : e.kind === 2 ? '#b48cf2' : '#e4483a', 4);
   }
   NET.remotes.forEach(r => { if (!r.dead) dot(r.x, r.z, TEAM_CSS[r.ci], 6); });
   for (const v of VEH) dot(v.x, v.z, '#e6d27a', 7);
@@ -3344,10 +3596,9 @@ function update(dt, t) {
   if (flowT <= 0) { flowT = .35; computeFlow(P.x, P.z); if (NET.host) NET.remotes.forEach(r => computeFlow(r.x, r.z, r.field)); }
   NET.tl.length = 0; if (!P.dead) NET.tl.push(LT); NET.remotes.forEach(r => { if (!r.dead) NET.tl.push(r); });
   if (NET.host) {
-    hostSpawns(dt);
     for (const e of enemies) updateUnit(e, dt);
     separate();
-    for (const e of enemies) if (!e.dead && !e.fly && e.y === 0) vehiclePush(e, .35);
+    for (const e of enemies) if (!e.dead) vehiclePush(e, .35);
     for (let i = enemies.length - 1; i >= 0; i--) if (enemies[i].dead && enemies[i].deadT > 14) { scene.remove(enemies[i].g); enemies.splice(i, 1); }
     for (const h of hostages) updateHostage(h, dt);
   } else {
@@ -3763,16 +4014,16 @@ const DBG = {
   photo(o) { photo = o || null; $('hud').style.visibility = photo && photo.hud === false ? 'hidden' : ''; if (!photo) { camera.fov = state === 'menu' ? 60 : 74; camera.updateProjectionMatrix(); } },
   // set the photo camera and wait until two frames have been drawn with it
   shot(o) { DBG.photo(o); return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))); },
-  // put one unit on show: kind as in KIND (0 militia, 1 zombie, 2 alien, 3 red dragon, 4 knight, 5 blue dragon)
+  // put one unit on show: kind as in KIND (0 militia, 1 zombie, 2 alien)
   stage(kind, o) {
     o = o || {};
     const e = spawnEnemy(o.x, o.z, false, 9000 + staged.length, kind);
-    e.y = o.y !== undefined ? o.y : (e.fly ? 5 : 0); e.yaw = o.yaw || 0; if (o.phase !== undefined) e.walk = o.phase;
-    if (e.fly) dragonPose(e, 0); else animEnemy(e, e.x, e.z, 0);
+    e.y = o.y || 0; e.yaw = o.yaw || 0; if (o.phase !== undefined) e.walk = o.phase;
+    animEnemy(e, e.x, e.z, 0);
     staged.push(e); return e;
   },
   // advance one staged unit's own animation by n frames of dt seconds
-  anim(e, dt, n) { for (let i = 0; i < (n || 1); i++) { if (e.fly) dragonPose(e, dt); else animEnemy(e, e.x, e.z, dt); } },
+  anim(e, dt, n) { for (let i = 0; i < (n || 1); i++) animEnemy(e, e.x, e.z, dt); },
   unstage() { for (const e of staged) { scene.remove(e.g); const i = enemies.indexOf(e); if (i >= 0) enemies.splice(i, 1); } staged.length = 0; },
   // average milliseconds for one whole frame (simulation, both scenes, and the graphics card finishing), plus what the last frame drew
   bench(n) {
@@ -3792,7 +4043,7 @@ const DBG = {
   fx: { puff, tracer, impact, explode: (x, y, z, r) => explode(x, y, z, r || 7.5, 0, { noEnemy: true }) },
   // feed the quality system n frames that each took raw seconds, and see where it settles
   aq(raw, n) { for (let i = 0; i < n; i++) aqTick(raw, true); return { level: aqL, pr: Math.round(renderer.getPixelRatio() * 100) / 100, shadows: sun.castShadow, post: POST.on, q: gfxQ, hold: aqHold > 0, gap: aqGap }; },
-  build: { trooper: buildTrooper, militia: buildMilitia, doctor: buildDoctor, zombie: buildZombie, alien: buildAlien, knight: buildKnight, dragon: buildDragon }
+  build: { trooper: buildTrooper, militia: buildMilitia, doctor: buildDoctor, zombie: buildZombie, alien: buildAlien }
 };
 J = { planted: false, timer: 0, destroyed: false, beep: 0 };
 camera.fov = 60; camera.updateProjectionMatrix();
