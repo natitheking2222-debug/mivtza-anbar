@@ -2,11 +2,12 @@
 <html lang="he" dir="rtl" translate="no">
 <head>
 <meta charset="utf-8">
+<script>/* pc-only */(function(){var n=navigator,u=n.userAgent||'',m=window.matchMedia;
+if(!(/[?&]phone=1/.test(location.search||'')||/Android|iPhone|iPad|iPod|Mobile|Silk|Kindle|BlackBerry|Opera Mini|Tizen|Web0S|Smart-?TV|AppleTV|CrKey|PlayStation|Xbox|Nintendo|OculusBrowser/i.test(u)||(n.platform==='MacIntel'&&n.maxTouchPoints>1)||(!!m&&m('(pointer: coarse)').matches&&!m('(any-pointer: fine)').matches)))return;
+window.PC_ONLY=true;try{window.stop()}catch(e){}
+document.documentElement.innerHTML='<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>מבצע ענבר</title><\/head><body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#14110d;color:#efe3cf;font-family:Assistant,Arial,sans-serif;text-align:center" dir="rtl"><main style="padding:24px;max-width:26em"><h1 style="margin:0 0 12px;font-size:34px;color:#e9a13b">מבצע ענבר</h1><p style="margin:0;font-size:19px;line-height:1.5">המשחק הזה עובד רק במחשב.<br>הוא כבד מדי לטלפון.</p></main><\/body>';
+throw new Error('pc-only')})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="מבצע ענבר">
 <meta name="theme-color" content="#14110d">
 <meta name="google" content="notranslate">
 <meta name="format-detection" content="telephone=no">
@@ -11855,7 +11856,7 @@ function updateInstallNote() {
 }
 if (TOPLEVEL && /^https?:$/.test(location.protocol)) {
   const link = (rel, href, sizes) => { const l = document.createElement('link'); l.rel = rel; l.href = href; if (sizes) { l.type = 'image/png'; l.setAttribute('sizes', sizes); } document.head.appendChild(l); };
-  link('manifest', 'manifest.webmanifest'); link('apple-touch-icon', 'icon-180.png', '180x180'); link('icon', 'icon-192.png', '192x192');
+  link('icon', 'icon-192.png', '192x192');
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; updateInstallNote(); });
   window.addEventListener('appinstalled', () => { installEvt = null; updateInstallNote(); });
 }
